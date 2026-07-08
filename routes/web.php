@@ -1,0 +1,100 @@
+<?php
+
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BatchController;
+use App\Http\Controllers\CenterController;
+use App\Http\Controllers\CoordinatorProfileController;
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes — Mission Samarthya Portal
+|--------------------------------------------------------------------------
+*/
+
+// -------------------------------------------------------
+// Guest Routes
+// -------------------------------------------------------
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+});
+
+// -------------------------------------------------------
+// Authenticated Routes
+// -------------------------------------------------------
+Route::middleware(['auth'])->group(function () {
+
+    // Logout
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+
+    // Password Change
+    Route::get('/change-password', [LoginController::class, 'showChangePassword'])->name('password.change');
+    Route::post('/change-password', [LoginController::class, 'changePassword'])->name('password.update');
+
+    // Coordinator Profile (accessible even before profile completion for coordinators)
+    Route::prefix('profile')->name('profile.')->group(function () {
+        Route::get('/complete', [CoordinatorProfileController::class, 'complete'])->name('complete');
+        Route::post('/complete', [CoordinatorProfileController::class, 'store'])->name('store');
+        Route::get('/', [CoordinatorProfileController::class, 'show'])->name('show');
+        Route::get('/edit', [CoordinatorProfileController::class, 'edit'])->name('edit');
+        Route::put('/edit', [CoordinatorProfileController::class, 'update'])->name('update');
+    });
+
+    // All routes below require profile completion for coordinators
+    Route::middleware(['profile.complete'])->group(function () {
+
+        // Dashboard
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Notifications
+        Route::prefix('notifications')->name('notifications.')->group(function () {
+            Route::get('/', [NotificationController::class, 'index'])->name('index');
+            Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
+            Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('read-all');
+            Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+        });
+
+        // Audit Trail
+        Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+
+        // Batches (accessible to both roles)
+        Route::resource('batches', BatchController::class)->except(['destroy']);
+        Route::post('/batches/{batch}/activate', [BatchController::class, 'activate'])->name('batches.activate');
+        Route::post('/batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
+
+        // -------------------------------------------------------
+        // District Admin Only Routes
+        // -------------------------------------------------------
+        Route::middleware(['role:district_admin'])->group(function () {
+
+            // User Management
+            Route::resource('users', UserController::class)->except(['destroy']);
+            Route::post('/users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
+            Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
+            Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+
+            // Center Management
+            Route::resource('centers', CenterController::class)->except(['destroy']);
+            Route::post('/centers/{center}/activate', [CenterController::class, 'activate'])->name('centers.activate');
+            Route::post('/centers/{center}/deactivate', [CenterController::class, 'deactivate'])->name('centers.deactivate');
+            Route::post('/centers/{center}/assign-coordinator', [CenterController::class, 'assignCoordinator'])->name('centers.assign-coordinator');
+
+            // Course Master
+            Route::resource('courses', CourseController::class)->except(['destroy', 'show']);
+            Route::post('/courses/{course}/activate', [CourseController::class, 'activate'])->name('courses.activate');
+            Route::post('/courses/{course}/deactivate', [CourseController::class, 'deactivate'])->name('courses.deactivate');
+        });
+    });
+});
+
+
+// Language Switch (public, no auth needed)
+Route::get('/lang/{locale}', [\App\Http\Controllers\LanguageController::class, 'switch'])
+    ->name('lang.switch')
+    ->where('locale', 'en|hi');

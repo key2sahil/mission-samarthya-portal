@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
+
+class UserRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return auth()->user()?->isDistrictAdmin();
+    }
+
+    public function rules(): array
+    {
+        $userId = $this->route('user')?->id;
+
+        if ($this->isMethod('POST')) {
+            return [
+                'name'      => ['required', 'string', 'max:255'],
+                'username'  => ['required', 'string', 'max:100', 'unique:users,username'],
+                'email'     => ['nullable', 'email', 'max:255', 'unique:users,email'],
+                'mobile'    => ['nullable', 'string', 'max:15', 'regex:/^[6-9]\d{9}$/'],
+                'role'      => ['required', 'in:district_admin,center_coordinator'],
+                'password'  => ['required', Password::min(8)->letters()->numbers()],
+                'center_id' => ['nullable', 'exists:centers,id'],
+            ];
+        }
+
+        return [
+            'name'      => ['required', 'string', 'max:255'],
+            'email'     => ['nullable', 'email', 'max:255', "unique:users,email,{$userId}"],
+            'mobile'    => ['nullable', 'string', 'max:15', 'regex:/^[6-9]\d{9}$/'],
+            'center_id' => ['nullable', 'exists:centers,id'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'mobile.regex'      => 'Mobile number must be a valid 10-digit Indian mobile number.',
+            'center_id.exists'  => 'Selected center does not exist.',
+            'username.unique'   => 'This username is already taken.',
+        ];
+    }
+}

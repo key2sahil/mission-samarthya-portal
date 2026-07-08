@@ -1,0 +1,113 @@
+@extends('layouts.app')
+@section('title', 'Create User')
+
+@section('content')
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-person-plus me-2"></i>Create User</h1>
+        <p><a href="{{ route('users.index') }}" class="text-muted">User Management</a> / Create</p>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header"><h6 class="mb-0">New User Details</h6></div>
+            <div class="card-body">
+                <form method="POST" action="{{ route('users.store') }}" id="createUserForm">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label class="form-label">Full Name <span class="required-star">*</span></label>
+                        <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
+                            value="{{ old('name') }}" placeholder="Enter full name" required>
+                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Username <span class="required-star">*</span></label>
+                            <input type="text" name="username" class="form-control @error('username') is-invalid @enderror"
+                                value="{{ old('username') }}" placeholder="e.g. coord.baran01" required>
+                            @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div class="form-text">Unique login identifier. Cannot be changed later.</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Role <span class="required-star">*</span></label>
+                            <select name="role" id="roleSelect" class="form-select @error('role') is-invalid @enderror" required>
+                                <option value="">Select Role</option>
+                                <option value="district_admin" {{ old('role') === 'district_admin' ? 'selected' : '' }}>District Admin</option>
+                                <option value="center_coordinator" {{ old('role') === 'center_coordinator' ? 'selected' : '' }}>Center Coordinator</option>
+                            </select>
+                            @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                                value="{{ old('email') }}" placeholder="Optional">
+                            @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Mobile</label>
+                            <input type="text" name="mobile" class="form-control @error('mobile') is-invalid @enderror"
+                                value="{{ old('mobile') }}" placeholder="10-digit mobile number" maxlength="10">
+                            @error('mobile')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
+                    <div class="mb-3" id="centerGroup" style="{{ old('role') === 'center_coordinator' ? '' : 'display:none' }}">
+                        <label class="form-label">Assign to Center</label>
+                        <select name="center_id" class="form-select @error('center_id') is-invalid @enderror">
+                            <option value="">Select Center (Optional)</option>
+                            @foreach($centers as $center)
+                                <option value="{{ $center->id }}" {{ old('center_id') == $center->id ? 'selected' : '' }}>
+                                    {{ $center->center_name }} ({{ $center->center_code }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('center_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">Only centers without an active coordinator are shown.</div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password <span class="required-star">*</span></label>
+                            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
+                                placeholder="Min 8 chars, letters & numbers" required>
+                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Confirm Password <span class="required-star">*</span></label>
+                            <input type="password" name="password_confirmation" class="form-control" placeholder="Repeat password" required>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info small mb-3">
+                        <i class="bi bi-info-circle me-1"></i>
+                        The user will be prompted to change their password on first login.
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn-primary-custom">
+                            <i class="bi bi-check-lg"></i> Create User
+                        </button>
+                        <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+document.getElementById('roleSelect').addEventListener('change', function() {
+    document.getElementById('centerGroup').style.display =
+        this.value === 'center_coordinator' ? '' : 'none';
+});
+</script>
+@endpush
+@endsection

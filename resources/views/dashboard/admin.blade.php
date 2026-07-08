@@ -1,0 +1,114 @@
+@extends('layouts.app')
+@section('title', 'Dashboard')
+
+@section('content')
+<div class="page-header">
+    <div>
+        <h1><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h1>
+        <p>Welcome back, <strong>{{ auth()->user()->name }}</strong> &mdash; {{ now()->format('l, d F Y') }}</p>
+    </div>
+</div>
+
+{{-- Stats Row --}}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="bi bi-building"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['total_centers'] }}</h3>
+                <p>Total Centers<br><small>{{ $stats['active_centers'] }} Active</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="bi bi-people"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['active_coordinators'] }}</h3>
+                <p>Active Coordinators<br><small>{{ $stats['total_admins'] }} District Admins</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="bi bi-collection"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['active_batches'] }}</h3>
+                <p>Active Batches<br><small>{{ $stats['total_courses'] }} Courses</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="bi bi-hourglass-split"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['batches_due'] }}</h3>
+                <p>Due for Completion<br><small>Require attention</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    {{-- Batches Due for Completion --}}
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="mb-0 fw-600"><i class="bi bi-hourglass-split me-2 text-warning"></i>Batches Due for Completion</h6>
+                <a href="{{ route('batches.index', ['status' => 'due_for_completion']) }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if($batchesDue->isEmpty())
+                    <div class="text-center py-4 text-muted"><i class="bi bi-check-circle fs-2 d-block mb-2 text-success"></i>No batches pending completion</div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead><tr><th>Batch</th><th>Center</th><th>Course</th><th>End Date</th></tr></thead>
+                            <tbody>
+                                @foreach($batchesDue as $batch)
+                                <tr>
+                                    <td><a href="{{ route('batches.show', $batch) }}" class="text-primary fw-500">{{ $batch->batch_name }}</a></td>
+                                    <td>{{ $batch->center?->center_name ?? '-' }}</td>
+                                    <td>{{ $batch->course?->course_name ?? '-' }}</td>
+                                    <td><span class="text-danger">{{ $batch->end_date?->format('d M Y') }}</span></td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- Recent Notifications --}}
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="mb-0"><i class="bi bi-bell me-2 text-primary"></i>Recent Notifications</h6>
+                <a href="{{ route('notifications.index') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if($recentNotifications->isEmpty())
+                    <div class="text-center py-4 text-muted"><i class="bi bi-bell-slash fs-2 d-block mb-2"></i>No notifications</div>
+                @else
+                    <ul class="list-group list-group-flush">
+                        @foreach($recentNotifications as $notif)
+                        <li class="list-group-item {{ $notif->is_read ? '' : 'bg-light' }}">
+                            <div class="d-flex gap-2">
+                                <i class="bi bi-{{ $notif->is_read ? 'circle' : 'circle-fill' }} text-{{ $notif->type === 'warning' ? 'warning' : 'primary' }} mt-1 flex-shrink-0" style="font-size: 0.5rem;"></i>
+                                <div>
+                                    <div class="fw-500 small">{{ $notif->title }}</div>
+                                    <div class="text-muted" style="font-size: 0.78rem;">{{ Str::limit($notif->message, 60) }}</div>
+                                    <div class="text-muted" style="font-size: 0.72rem;">{{ $notif->created_at->diffForHumans() }}</div>
+                                </div>
+                            </div>
+                        </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
