@@ -338,6 +338,12 @@
                     </a>
                 @endif
             </div>
+            
+            <div class="nav-item">
+                <a href="{{ route('timetables.index') }}" class="{{ request()->routeIs('timetables.*') ? 'active' : '' }}">
+                    <i class="bi bi-calendar-week"></i> Timetables
+                </a>
+            </div>
 
             @if(auth()->user()->isCenterCoordinator())
             <div class="nav-section-title">Profile</div>

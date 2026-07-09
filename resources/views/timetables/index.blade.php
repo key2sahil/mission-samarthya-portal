@@ -1,0 +1,130 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Timetable Management</h2>
+        @if(auth()->user()->hasRole('center_coordinator'))
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTimetableModal">
+                <i class="fas fa-plus"></i> Add Session
+            </button>
+        @endif
+    </div>
+    
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger">{{ session('error') }}</div>
+    @endif
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Timetable Modal -->
+<div class="modal fade" id="addTimetableModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('timetables.store') }}" method="POST" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">Add Timetable Session</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Batch</label>
+                    <select name="batch_id" class="form-select" required>
+                        <option value="">Select Batch</option>
+                        @foreach($batches as $batch)
+                            <option value="{{ $batch->id }}">{{ $batch->course->course_name ?? 'Course' }} - {{ $batch->batch_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Date</label>
+                    <input type="date" name="date" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Topic Details</label>
+                    <input type="text" name="topic_details" class="form-control" required>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Start Time</label>
+                        <input type="time" name="start_time" class="form-control" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">End Time</label>
+                        <input type="time" name="end_time" class="form-control" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Mode</label>
+                    <select name="mode" class="form-select" required>
+                        <option value="Offline">Offline</option>
+                        <option value="Online">Online</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Meeting Link (if Online)</label>
+                    <input type="url" name="meeting_link" class="form-control">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-primary">Save Draft</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection
+
+@push('styles')
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+<style>
+    #calendar {
+        min-height: 600px;
+    }
+    .fc-event {
+        cursor: pointer;
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var timetables = @json($timetables);
+        
+        var events = timetables.map(function(t) {
+            return {
+                id: t.id,
+                title: t.topic_details,
+                start: t.date + 'T' + t.start_time,
+                end: t.date + 'T' + t.end_time,
+                color: t.status === 'Draft' ? '#ffc107' : (t.status === 'Submitted' ? '#17a2b8' : (t.status === 'Approved' ? '#28a745' : '#dc3545'))
+            };
+        });
+
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: events,
+            eventClick: function(info) {
+                alert('Topic: ' + info.event.title + '\nStatus: ' + timetables.find(t => t.id == info.event.id).status);
+            }
+        });
+        calendar.render();
+    });
+</script>
+@endpush

@@ -74,6 +74,19 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
         });
 
+        // Timetables (Phase 2)
+        Route::prefix('timetables')->name('timetables.')->group(function () {
+            Route::get('/', [App\Http\Controllers\TimetableController::class, 'index'])->name('index');
+            Route::post('/', [App\Http\Controllers\TimetableController::class, 'store'])->name('store');
+            Route::put('/{timetable}', [App\Http\Controllers\TimetableController::class, 'update'])->name('update');
+            Route::delete('/{timetable}', [App\Http\Controllers\TimetableController::class, 'destroy'])->name('destroy');
+            
+            // Submission and Approval Workflow
+            Route::post('/{timetable}/submit', [App\Http\Controllers\TimetableController::class, 'submit'])->name('submit');
+            Route::post('/{timetable}/approve', [App\Http\Controllers\TimetableController::class, 'approve'])->name('approve')->middleware('role:district_admin');
+            Route::post('/{timetable}/reject', [App\Http\Controllers\TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
+        });
+
         // -------------------------------------------------------
         // District Admin Only Routes
         // -------------------------------------------------------
