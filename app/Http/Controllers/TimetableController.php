@@ -38,11 +38,16 @@ class TimetableController extends Controller
             'batch_id' => 'required|exists:batches,id',
             'date' => 'required|date',
             'topic_details' => 'required|string|max:255',
-            'start_time' => 'required',
-            'end_time' => 'required|after:start_time',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i|after:start_time',
             'mode' => 'required|in:Offline,Online',
             'meeting_link' => 'nullable|url'
         ]);
+
+        $batch = Batch::findOrFail($request->batch_id);
+        if ($request->date < $batch->start_date->format('Y-m-d') || $request->date > $batch->end_date->format('Y-m-d')) {
+            return back()->withErrors(['date' => "The date must be within the batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')})."])->withInput();
+        }
 
         $data['center_id'] = $user->center_id;
         $data['status'] = 'Draft';
@@ -61,11 +66,16 @@ class TimetableController extends Controller
         $data = $request->validate([
             'date' => 'required|date',
             'topic_details' => 'required|string|max:255',
-            'start_time' => 'required',
-            'end_time' => 'required|after:start_time',
+            'start_time' => 'required|date_format:H:i',
+            'end_time' => 'required|date_format:H:i|after:start_time',
             'mode' => 'required|in:Offline,Online',
             'meeting_link' => 'nullable|url'
         ]);
+
+        $batch = $timetable->batch;
+        if ($request->date < $batch->start_date->format('Y-m-d') || $request->date > $batch->end_date->format('Y-m-d')) {
+            return back()->withErrors(['date' => "The date must be within the batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')})."])->withInput();
+        }
 
         $timetable->update($data);
         return redirect()->back()->with('success', 'Timetable updated successfully.');
