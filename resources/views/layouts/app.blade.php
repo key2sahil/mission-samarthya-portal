@@ -135,8 +135,8 @@
             min-height: calc(100vh - var(--topbar-height));
         }
         .page-header {
-            display: flex; align-items: center; justify-content: space-between;
-            margin-bottom: 1.5rem;
+            display: flex; align-items: flex-start; justify-content: space-between;
+            margin-bottom: 1.5rem; gap: 0.75rem; flex-wrap: wrap;
         }
         .page-header h1 { font-size: 1.35rem; font-weight: 700; color: var(--text); margin: 0; }
         .page-header p { font-size: 0.875rem; color: var(--muted); margin: 0.25rem 0 0; }
@@ -217,8 +217,17 @@
             .sidebar.open { transform: translateX(0); }
             .sidebar-overlay.open { display: block; }
             .topbar { left: 0; }
-            .main-content { margin-left: 0; }
+            .main-content { margin-left: 0; padding: 1rem; }
             .sidebar-toggle { display: block; }
+            .page-header { flex-direction: column; align-items: flex-start; }
+            .page-header .btn-primary-custom, .page-header .btn { width: 100%; justify-content: center; }
+        }
+        @media (max-width: 575px) {
+            .main-content { padding: 0.75rem; }
+            .stat-card { padding: 1rem; }
+            .card-body { padding: 1rem; }
+            .btn-sm-action { min-width: 34px; min-height: 34px; display: inline-flex; align-items: center; justify-content: center; }
+            .table { font-size: 0.8rem; }
         }
 
         .must-change-password-alert {

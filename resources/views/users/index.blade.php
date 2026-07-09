@@ -16,24 +16,24 @@
 <div class="card mb-3">
     <div class="card-body py-2">
         <form method="GET" class="row g-2 align-items-end">
-            <div class="col-sm-4">
+            <div class="col-12 col-sm-4">
                 <input type="text" name="search" class="form-control form-control-sm" placeholder="Search by name or username..." value="{{ request('search') }}">
             </div>
-            <div class="col-sm-3">
+            <div class="col-6 col-sm-3">
                 <select name="role" class="form-select form-select-sm">
                     <option value="">All Roles</option>
                     <option value="district_admin" {{ request('role') === 'district_admin' ? 'selected' : '' }}>District Admin</option>
                     <option value="center_coordinator" {{ request('role') === 'center_coordinator' ? 'selected' : '' }}>Center Coordinator</option>
                 </select>
             </div>
-            <div class="col-sm-2">
+            <div class="col-6 col-sm-2">
                 <select name="status" class="form-select form-select-sm">
                     <option value="">All Status</option>
                     <option value="active" {{ request('status') === 'active' ? 'selected' : '' }}>Active</option>
                     <option value="inactive" {{ request('status') === 'inactive' ? 'selected' : '' }}>Inactive</option>
                 </select>
             </div>
-            <div class="col-sm-3">
+            <div class="col-12 col-sm-3">
                 <button type="submit" class="btn btn-sm btn-primary me-1">Filter</button>
                 <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
             </div>
