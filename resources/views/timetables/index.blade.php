@@ -25,15 +25,6 @@
     @if(session('error'))
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
-    @if($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
 
     <div class="row">
         <!-- Calendar View -->
@@ -118,6 +109,15 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                @if($errors->any() && old('mode'))
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <div class="mb-3">
                     <label class="form-label">Batch</label>
                     <select name="batch_id" class="form-select" required>
@@ -175,6 +175,15 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                @if($errors->any() && !old('mode'))
+                    <div class="alert alert-danger">
+                        <ul class="mb-0">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
                 <p class="text-muted small">Please download the template, fill it out, and upload it here (CSV format).</p>
                 <div class="mb-3">
                     <label class="form-label">Batch</label>
@@ -243,4 +252,19 @@
         calendar.render();
     });
 </script>
+@if($errors->any() && old('mode'))
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var myModal = new bootstrap.Modal(document.getElementById('addTimetableModal'));
+        myModal.show();
+    });
+</script>
+@elseif($errors->any())
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var myModal = new bootstrap.Modal(document.getElementById('importTimetableModal'));
+        myModal.show();
+    });
+</script>
+@endif
 @endpush
