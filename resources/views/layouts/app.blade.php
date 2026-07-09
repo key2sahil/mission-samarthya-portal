@@ -72,6 +72,14 @@
             font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.45rem;
             border-radius: 20px; min-width: 1.3rem; text-align: center;
         }
+        .nav-item a.nav-locked {
+            opacity: 0.38; cursor: not-allowed; pointer-events: none;
+        }
+        .nav-locked-badge {
+            margin-left: auto; background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.5);
+            font-size: 0.62rem; font-weight: 600; padding: 0.15rem 0.45rem;
+            border-radius: 20px; letter-spacing: 0.03em;
+        }
         .sidebar-footer {
             padding: 1rem 1.25rem;
             border-top: 1px solid rgba(255,255,255,0.1);
@@ -240,46 +248,85 @@
         </div>
 
         <nav class="sidebar-nav">
+            @php $demo = (int) config('app.demo_stage', 4); @endphp
+
             <div class="nav-section-title">Main</div>
             <div class="nav-item">
                 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="bi bi-speedometer2"></i> Dashboard
                 </a>
             </div>
+
+            {{-- Notifications: Stage 4 --}}
             <div class="nav-item">
-                <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'active' : '' }}">
-                    <i class="bi bi-bell"></i> Notifications
-                    @php $unreadCount = \App\Services\NotificationService::unreadCount(auth()->id()); @endphp
-                    @if($unreadCount > 0)
-                        <span class="nav-badge">{{ $unreadCount }}</span>
-                    @endif
-                </a>
+                @if($demo >= 4)
+                    <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'active' : '' }}">
+                        <i class="bi bi-bell"></i> Notifications
+                        @php $unreadCount = \App\Services\NotificationService::unreadCount(auth()->id()); @endphp
+                        @if($unreadCount > 0)
+                            <span class="nav-badge">{{ $unreadCount }}</span>
+                        @endif
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-bell"></i> Notifications
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i></span>
+                    </a>
+                @endif
             </div>
 
             @if(auth()->user()->isDistrictAdmin())
             <div class="nav-section-title">Administration</div>
+
+            {{-- User Management: Stage 1 --}}
             <div class="nav-item">
                 <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}">
                     <i class="bi bi-people"></i> User Management
                 </a>
             </div>
+
+            {{-- Centers: Stage 2 --}}
             <div class="nav-item">
-                <a href="{{ route('centers.index') }}" class="{{ request()->routeIs('centers.*') ? 'active' : '' }}">
-                    <i class="bi bi-building"></i> Samarthya Centers
-                </a>
+                @if($demo >= 2)
+                    <a href="{{ route('centers.index') }}" class="{{ request()->routeIs('centers.*') ? 'active' : '' }}">
+                        <i class="bi bi-building"></i> Samarthya Centers
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-building"></i> Samarthya Centers
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i></span>
+                    </a>
+                @endif
             </div>
+
+            {{-- Courses: Stage 2 --}}
             <div class="nav-item">
-                <a href="{{ route('courses.index') }}" class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
-                    <i class="bi bi-book"></i> Course Master
-                </a>
+                @if($demo >= 2)
+                    <a href="{{ route('courses.index') }}" class="{{ request()->routeIs('courses.*') ? 'active' : '' }}">
+                        <i class="bi bi-book"></i> Course Master
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-book"></i> Course Master
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i></span>
+                    </a>
+                @endif
             </div>
             @endif
 
+            {{-- Batches: Stage 3 --}}
             <div class="nav-section-title">Academic</div>
             <div class="nav-item">
-                <a href="{{ route('batches.index') }}" class="{{ request()->routeIs('batches.*') ? 'active' : '' }}">
-                    <i class="bi bi-collection"></i> Batches
-                </a>
+                @if($demo >= 3)
+                    <a href="{{ route('batches.index') }}" class="{{ request()->routeIs('batches.*') ? 'active' : '' }}">
+                        <i class="bi bi-collection"></i> Batches
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-collection"></i> Batches
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i></span>
+                    </a>
+                @endif
             </div>
 
             @if(auth()->user()->isCenterCoordinator())
@@ -291,11 +338,19 @@
             </div>
             @endif
 
+            {{-- Audit Trail: Stage 4 --}}
             <div class="nav-section-title">System</div>
             <div class="nav-item">
-                <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">
-                    <i class="bi bi-clock-history"></i> Audit Trail
-                </a>
+                @if($demo >= 4)
+                    <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">
+                        <i class="bi bi-clock-history"></i> Audit Trail
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-clock-history"></i> Audit Trail
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i></span>
+                    </a>
+                @endif
             </div>
             <div class="nav-item">
                 <a href="{{ route('password.change') }}" class="{{ request()->routeIs('password.*') ? 'active' : '' }}">

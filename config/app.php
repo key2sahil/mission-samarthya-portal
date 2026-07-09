@@ -17,6 +17,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Stage
+    |--------------------------------------------------------------------------
+    | Controls which modules are visible during client demos.
+    | 1 = Auth + Dashboard + Users
+    | 2 = + Centers + Courses
+    | 3 = + Batches
+    | 4 = + Notifications + Audit Trail (all unlocked)
+    */
+    'demo_stage' => env('DEMO_STAGE', 4),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
     |
