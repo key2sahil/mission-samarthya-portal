@@ -25,12 +25,22 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-6 mb-3">
+                        {{-- Username: shown only for District Admin; auto-derived for coordinator --}}
+                        <div class="col-md-6 mb-3" id="usernameGroup" style="{{ old('role') === 'center_coordinator' ? 'display:none' : '' }}">
                             <label class="form-label">Username <span class="required-star">*</span></label>
-                            <input type="text" name="username" class="form-control @error('username') is-invalid @enderror"
-                                value="{{ old('username') }}" placeholder="e.g. coord.baran01" required>
+                            <input type="text" name="username" id="usernameInput"
+                                class="form-control @error('username') is-invalid @enderror"
+                                value="{{ old('username') }}" placeholder="e.g. admin.baran01"
+                                {{ old('role', '') !== 'center_coordinator' ? 'required' : '' }}>
                             @error('username')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             <div class="form-text">Unique login identifier. Cannot be changed later.</div>
+                        </div>
+                        <div class="col-md-6 mb-3" id="usernameInfoGroup" style="{{ old('role') === 'center_coordinator' ? '' : 'display:none' }}">
+                            <label class="form-label">Username</label>
+                            <div class="form-control bg-light text-muted" id="usernamePreview" style="cursor:default">
+                                {{ old('role') === 'center_coordinator' ? strtolower(old('center_code', '—')) : '—' }}
+                            </div>
+                            <div class="form-text"><i class="bi bi-info-circle me-1"></i>Auto-set from Center Code. Not editable.</div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Role <span class="required-star">*</span></label>
@@ -59,17 +69,19 @@
                     </div>
 
                     <div class="mb-3" id="centerGroup" style="{{ old('role') === 'center_coordinator' ? '' : 'display:none' }}">
-                        <label class="form-label">Assign to Center</label>
-                        <select name="center_id" class="form-select @error('center_id') is-invalid @enderror">
-                            <option value="">Select Center (Optional)</option>
+                        <label class="form-label">Assign to Center <span class="required-star" id="centerRequired" style="{{ old('role') === 'center_coordinator' ? '' : 'display:none' }}">*</span></label>
+                        <select name="center_id" id="centerSelect" class="form-select @error('center_id') is-invalid @enderror"
+                            {{ old('role') === 'center_coordinator' ? 'required' : '' }}>
+                            <option value="" data-code="">Select Center</option>
                             @foreach($centers as $center)
-                                <option value="{{ $center->id }}" {{ old('center_id') == $center->id ? 'selected' : '' }}>
+                                <option value="{{ $center->id }}" data-code="{{ strtolower($center->center_code) }}"
+                                    {{ old('center_id') == $center->id ? 'selected' : '' }}>
                                     {{ $center->center_name }} ({{ $center->center_code }})
                                 </option>
                             @endforeach
                         </select>
                         @error('center_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        <div class="form-text">Only centers without an active coordinator are shown.</div>
+                        <div class="form-text">Only centers without an active coordinator are shown. Username will be set to the center code.</div>
                     </div>
 
                     <div class="row">
@@ -104,10 +116,45 @@
 
 @push('scripts')
 <script>
-document.getElementById('roleSelect').addEventListener('change', function() {
-    document.getElementById('centerGroup').style.display =
-        this.value === 'center_coordinator' ? '' : 'none';
-});
+(function() {
+    const roleSelect    = document.getElementById('roleSelect');
+    const centerGroup   = document.getElementById('centerGroup');
+    const centerSelect  = document.getElementById('centerSelect');
+    const centerRequired= document.getElementById('centerRequired');
+    const usernameGroup = document.getElementById('usernameGroup');
+    const usernameInfo  = document.getElementById('usernameInfoGroup');
+    const usernameInput = document.getElementById('usernameInput');
+    const usernamePreview = document.getElementById('usernamePreview');
+
+    function applyRole(role) {
+        const isCoord = role === 'center_coordinator';
+
+        // Show / hide center picker
+        centerGroup.style.display = isCoord ? '' : 'none';
+        centerSelect.required     = isCoord;
+        centerRequired.style.display = isCoord ? '' : 'none';
+
+        // Show / hide username field vs info box
+        usernameGroup.style.display = isCoord ? 'none' : '';
+        usernameInfo.style.display  = isCoord ? '' : 'none';
+        usernameInput.required      = !isCoord;
+
+        if (!isCoord) usernamePreview.textContent = '—';
+        else updateUsernamePreview();
+    }
+
+    function updateUsernamePreview() {
+        const selected = centerSelect.options[centerSelect.selectedIndex];
+        const code = selected ? (selected.dataset.code || '') : '';
+        usernamePreview.textContent = code || '(select a center first)';
+    }
+
+    roleSelect.addEventListener('change', function() { applyRole(this.value); });
+    centerSelect.addEventListener('change', updateUsernamePreview);
+
+    // On page load (e.g. after validation failure with old input)
+    applyRole(roleSelect.value);
+})();
 </script>
 @endpush
 @endsection

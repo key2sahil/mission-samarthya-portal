@@ -52,43 +52,53 @@ Route::middleware(['auth'])->group(function () {
         // Dashboard
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-        // Notifications
-        Route::prefix('notifications')->name('notifications.')->group(function () {
-            Route::get('/', [NotificationController::class, 'index'])->name('index');
-            Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
-            Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('read-all');
-            Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+        // Notifications (Stage 4)
+        Route::middleware(['demo.stage:4'])->group(function () {
+            Route::prefix('notifications')->name('notifications.')->group(function () {
+                Route::get('/', [NotificationController::class, 'index'])->name('index');
+                Route::post('/{notification}/read', [NotificationController::class, 'markRead'])->name('read');
+                Route::post('/mark-all-read', [NotificationController::class, 'markAllRead'])->name('read-all');
+                Route::get('/unread-count', [NotificationController::class, 'unreadCount'])->name('unread-count');
+            });
         });
 
-        // Audit Trail
-        Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+        // Audit Trail (Stage 4)
+        Route::middleware(['demo.stage:4'])->group(function () {
+            Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+        });
 
-        // Batches (accessible to both roles)
-        Route::resource('batches', BatchController::class)->except(['destroy']);
-        Route::post('/batches/{batch}/activate', [BatchController::class, 'activate'])->name('batches.activate');
-        Route::post('/batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
+        // Batches (Stage 3 — accessible to both roles)
+        Route::middleware(['demo.stage:3'])->group(function () {
+            Route::resource('batches', BatchController::class)->except(['destroy']);
+            Route::post('/batches/{batch}/activate', [BatchController::class, 'activate'])->name('batches.activate');
+            Route::post('/batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
+        });
 
         // -------------------------------------------------------
         // District Admin Only Routes
         // -------------------------------------------------------
         Route::middleware(['role:district_admin'])->group(function () {
 
-            // User Management
+            // User Management (Stage 1 — no stage guard needed)
             Route::resource('users', UserController::class)->except(['destroy']);
             Route::post('/users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
             Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
             Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
-            // Center Management
-            Route::resource('centers', CenterController::class)->except(['destroy']);
-            Route::post('/centers/{center}/activate', [CenterController::class, 'activate'])->name('centers.activate');
-            Route::post('/centers/{center}/deactivate', [CenterController::class, 'deactivate'])->name('centers.deactivate');
-            Route::post('/centers/{center}/assign-coordinator', [CenterController::class, 'assignCoordinator'])->name('centers.assign-coordinator');
+            // Center Management (Stage 2)
+            Route::middleware(['demo.stage:2'])->group(function () {
+                Route::resource('centers', CenterController::class)->except(['destroy']);
+                Route::post('/centers/{center}/activate', [CenterController::class, 'activate'])->name('centers.activate');
+                Route::post('/centers/{center}/deactivate', [CenterController::class, 'deactivate'])->name('centers.deactivate');
+                Route::post('/centers/{center}/assign-coordinator', [CenterController::class, 'assignCoordinator'])->name('centers.assign-coordinator');
+            });
 
-            // Course Master
-            Route::resource('courses', CourseController::class)->except(['destroy', 'show']);
-            Route::post('/courses/{course}/activate', [CourseController::class, 'activate'])->name('courses.activate');
-            Route::post('/courses/{course}/deactivate', [CourseController::class, 'deactivate'])->name('courses.deactivate');
+            // Course Master (Stage 2)
+            Route::middleware(['demo.stage:2'])->group(function () {
+                Route::resource('courses', CourseController::class)->except(['destroy', 'show']);
+                Route::post('/courses/{course}/activate', [CourseController::class, 'activate'])->name('courses.activate');
+                Route::post('/courses/{course}/deactivate', [CourseController::class, 'deactivate'])->name('courses.deactivate');
+            });
         });
     });
 });

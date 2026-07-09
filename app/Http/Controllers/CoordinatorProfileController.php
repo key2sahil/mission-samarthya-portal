@@ -12,10 +12,10 @@ class CoordinatorProfileController extends Controller
 {
     public function complete()
     {
-        $user = auth()->user();
+        $user    = auth()->user();
         $profile = $user->coordinatorProfile ?? new CoordinatorProfile(['user_id' => $user->id]);
 
-        return view('profile.complete', compact('profile'));
+        return view('profile.complete', compact('profile', 'user'));
     }
 
     public function store(CoordinatorProfileRequest $request)
@@ -38,9 +38,13 @@ class CoordinatorProfileController extends Controller
             CoordinatorProfile::create($data);
         }
 
-        $user->update(['profile_completed' => true]);
+        // Sync users.name with the full_name entered in the profile
+        $user->update([
+            'name'               => $data['full_name'],
+            'profile_completed'  => true,
+        ]);
 
-        AuditService::log('Profile', 'Profile Completed', "Coordinator '{$user->name}' completed their profile", $user->id, 'User');
+        AuditService::log('Profile', 'Profile Completed', "Coordinator '{$data['full_name']}' completed their profile", $user->id, 'User');
 
         return redirect()->route('dashboard')
             ->with('success', 'Profile completed successfully. Welcome to Mission Samarthya Portal!');
@@ -48,7 +52,7 @@ class CoordinatorProfileController extends Controller
 
     public function show()
     {
-        $user = auth()->user();
+        $user    = auth()->user();
         $profile = $user->coordinatorProfile;
 
         return view('profile.show', compact('user', 'profile'));
@@ -56,17 +60,17 @@ class CoordinatorProfileController extends Controller
 
     public function edit()
     {
-        $user = auth()->user();
+        $user    = auth()->user();
         $profile = $user->coordinatorProfile;
 
-        return view('profile.edit', compact('profile'));
+        return view('profile.edit', compact('profile', 'user'));
     }
 
     public function update(CoordinatorProfileRequest $request)
     {
-        $user = auth()->user();
+        $user    = auth()->user();
         $profile = $user->coordinatorProfile;
-        $data = $request->validated();
+        $data    = $request->validated();
 
         if ($request->hasFile('photograph')) {
             // Remove old photo
@@ -78,9 +82,13 @@ class CoordinatorProfileController extends Controller
 
         $profile->update($data);
 
-        AuditService::log('Profile', 'Profile Updated', "Coordinator '{$user->name}' updated their profile", $user->id, 'User');
+        // Keep users.name in sync with coordinator's full name
+        $user->update(['name' => $data['full_name']]);
+
+        AuditService::log('Profile', 'Profile Updated', "Coordinator '{$data['full_name']}' updated their profile", $user->id, 'User');
 
         return redirect()->route('profile.show')
             ->with('success', 'Profile updated successfully.');
     }
+
 }

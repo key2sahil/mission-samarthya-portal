@@ -17,14 +17,22 @@ class UserRequest extends FormRequest
         $userId = $this->route('user')?->id;
 
         if ($this->isMethod('POST')) {
+            $role = $this->input('role');
+
             return [
                 'name'      => ['required', 'string', 'max:255'],
-                'username'  => ['required', 'string', 'max:100', 'unique:users,username'],
+                // Username is auto-derived from center_code for coordinators
+                'username'  => $role === 'center_coordinator'
+                    ? ['nullable', 'string', 'max:100']
+                    : ['required', 'string', 'max:100', 'unique:users,username'],
                 'email'     => ['nullable', 'email', 'max:255', 'unique:users,email'],
                 'mobile'    => ['nullable', 'string', 'max:15', 'regex:/^[6-9]\d{9}$/'],
                 'role'      => ['required', 'in:district_admin,center_coordinator'],
                 'password'  => ['required', Password::min(8)->letters()->numbers()],
-                'center_id' => ['nullable', 'exists:centers,id'],
+                // Center is mandatory for coordinators
+                'center_id' => $role === 'center_coordinator'
+                    ? ['required', 'exists:centers,id']
+                    : ['nullable', 'exists:centers,id'],
             ];
         }
 
