@@ -78,6 +78,8 @@ Route::middleware(['auth'])->group(function () {
         Route::prefix('timetables')->name('timetables.')->group(function () {
             Route::get('/', [App\Http\Controllers\TimetableController::class, 'index'])->name('index');
             Route::post('/', [App\Http\Controllers\TimetableController::class, 'store'])->name('store');
+            Route::get('/export-template', [App\Http\Controllers\TimetableController::class, 'exportTemplate'])->name('export-template');
+            Route::post('/import', [App\Http\Controllers\TimetableController::class, 'import'])->name('import');
             Route::put('/{timetable}', [App\Http\Controllers\TimetableController::class, 'update'])->name('update');
             Route::delete('/{timetable}', [App\Http\Controllers\TimetableController::class, 'destroy'])->name('destroy');
             
@@ -111,6 +113,13 @@ Route::middleware(['auth'])->group(function () {
                 Route::resource('courses', CourseController::class)->except(['destroy', 'show']);
                 Route::post('/courses/{course}/activate', [CourseController::class, 'activate'])->name('courses.activate');
                 Route::post('/courses/{course}/deactivate', [CourseController::class, 'deactivate'])->name('courses.deactivate');
+            });
+
+            // Approval Requests (Phase 2)
+            Route::prefix('approvals')->name('approvals.')->group(function () {
+                Route::get('/', [App\Http\Controllers\ApprovalRequestController::class, 'index'])->name('index');
+                Route::post('/{approval}/approve', [App\Http\Controllers\ApprovalRequestController::class, 'approve'])->name('approve');
+                Route::post('/{approval}/reject', [App\Http\Controllers\ApprovalRequestController::class, 'reject'])->name('reject');
             });
         });
     });

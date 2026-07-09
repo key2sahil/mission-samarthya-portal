@@ -322,6 +322,13 @@
                     </a>
                 @endif
             </div>
+
+            {{-- Approval Requests (Phase 2) --}}
+            <div class="nav-item">
+                <a href="{{ route('approvals.index') }}" class="{{ request()->routeIs('approvals.*') ? 'active' : '' }}">
+                    <i class="bi bi-ui-checks"></i> Approval Requests
+                </a>
+            </div>
             @endif
 
             {{-- Batches: Stage 3 --}}

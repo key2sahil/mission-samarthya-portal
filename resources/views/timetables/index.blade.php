@@ -5,9 +5,17 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Timetable Management</h2>
         @if(auth()->user()->isCenterCoordinator())
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTimetableModal">
-                <i class="fas fa-plus"></i> Add Session
-            </button>
+            <div>
+                <a href="{{ route('timetables.export-template') }}" class="btn btn-outline-secondary me-2">
+                    <i class="fas fa-download"></i> Template
+                </a>
+                <button class="btn btn-outline-success me-2" data-bs-toggle="modal" data-bs-target="#importTimetableModal">
+                    <i class="fas fa-upload"></i> Upload
+                </button>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTimetableModal">
+                    <i class="fas fa-plus"></i> Add Session
+                </button>
+            </div>
         @endif
     </div>
     
@@ -18,9 +26,75 @@
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <div id="calendar"></div>
+    <div class="row">
+        <!-- Calendar View -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Calendar</h5>
+                </div>
+                <div class="card-body">
+                    <div id="calendar"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- List View -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">Sessions</h5>
+                </div>
+                <div class="card-body p-0" style="max-height: 600px; overflow-y: auto;">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Date & Topic</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($timetables as $t)
+                                <tr>
+                                    <td>
+                                        <strong>{{ \Carbon\Carbon::parse($t->date)->format('d M') }}</strong><br>
+                                        <small>{{ $t->topic_details }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ $t->status === 'Approved' ? 'success' : ($t->status === 'Draft' ? 'secondary' : 'info') }}">
+                                            {{ $t->status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if($t->status === 'Draft' || $t->status === 'Rejected')
+                                            @if(auth()->user()->isCenterCoordinator())
+                                                <form action="{{ route('timetables.submit', $t->id) }}" method="POST" class="d-inline">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Submit">
+                                                        <i class="bi bi-send"></i>
+                                                    </button>
+                                                </form>
+                                                <form action="{{ route('timetables.destroy', $t->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this draft?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">No sessions found.</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -77,6 +151,39 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                 <button type="submit" class="btn btn-primary">Save Draft</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importTimetableModal" tabindex="-1">
+    <div class="modal-dialog">
+        <form action="{{ route('timetables.import') }}" method="POST" enctype="multipart/form-data" class="modal-content">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title">Import CSV Timetable</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small">Please download the template, fill it out, and upload it here (CSV format).</p>
+                <div class="mb-3">
+                    <label class="form-label">Batch</label>
+                    <select name="batch_id" class="form-select" required>
+                        <option value="">Select Batch</option>
+                        @foreach($batches as $batch)
+                            <option value="{{ $batch->id }}">{{ $batch->course->course_name ?? 'Course' }} - {{ $batch->batch_name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Upload CSV File</label>
+                    <input type="file" name="file" class="form-control" accept=".csv" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-success">Import Data</button>
             </div>
         </form>
     </div>

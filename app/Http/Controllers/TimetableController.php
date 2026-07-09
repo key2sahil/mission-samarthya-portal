@@ -81,6 +81,72 @@ class TimetableController extends Controller
         return redirect()->back()->with('success', 'Timetable deleted successfully.');
     }
 
+    public function exportTemplate()
+    {
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="timetable_template.csv"',
+        ];
+
+        $callback = function() {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, ['Date (YYYY-MM-DD)', 'Topic Details', 'Start Time (HH:MM)', 'End Time (HH:MM)', 'Mode (Offline/Online)', 'Meeting Link']);
+            fputcsv($file, [date('Y-m-d', strtotime('+1 day')), 'Introduction to Topic', '10:00', '12:00', 'Offline', '']);
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'batch_id' => 'required|exists:batches,id',
+            'file' => 'required|mimes:csv,txt'
+        ]);
+
+        $user = auth()->user();
+        $batch_id = $request->batch_id;
+        $center_id = $user->coordinatorProfile->center_id;
+
+        $file = $request->file('file');
+        $handle = fopen($file->getRealPath(), 'r');
+        $header = true;
+        
+        $count = 0;
+
+        while (($row = fgetcsv($handle, 1000, ',')) !== false) {
+            if ($header) {
+                $header = false;
+                continue;
+            }
+
+            if (count($row) < 5 || empty($row[0])) continue;
+            
+            $mode = ucfirst(strtolower($row[4]));
+            if (!in_array($mode, ['Offline', 'Online'])) {
+                $mode = 'Offline';
+            }
+
+            Timetable::create([
+                'batch_id' => $batch_id,
+                'center_id' => $center_id,
+                'date' => date('Y-m-d', strtotime($row[0])),
+                'topic_details' => $row[1],
+                'start_time' => $row[2],
+                'end_time' => $row[3],
+                'mode' => $mode,
+                'meeting_link' => $row[5] ?? null,
+                'status' => 'Draft'
+            ]);
+            
+            $count++;
+        }
+        fclose($handle);
+
+        return redirect()->back()->with('success', "Successfully imported $count sessions.");
+    }
+
     public function submit(Timetable $timetable)
     {
         if ($timetable->status !== 'Draft' && $timetable->status !== 'Rejected') {
@@ -89,7 +155,12 @@ class TimetableController extends Controller
 
         $timetable->update(['status' => 'Submitted']);
         
-        // TODO: Generate Approval Request, Notify Admin
+        \App\Models\ApprovalRequest::create([
+            'center_id' => $timetable->center_id,
+            'type' => 'timetable',
+            'reference_id' => $timetable->id,
+            'status' => 'Pending'
+        ]);
         
         return redirect()->back()->with('success', 'Timetable submitted for approval.');
     }

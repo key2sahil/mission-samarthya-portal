@@ -1,0 +1,109 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container py-4">
+    <div class="mb-4">
+        <h2>Approval Requests</h2>
+        <p class="text-muted">Review and process requests submitted by Center Coordinators.</p>
+    </div>
+    
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Type</th>
+                            <th>Center</th>
+                            <th>Reference ID</th>
+                            <th>Status</th>
+                            <th>Submitted At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($requests as $request)
+                            <tr>
+                                <td>#{{ $request->id }}</td>
+                                <td>
+                                    @if($request->type === 'timetable')
+                                        <span class="badge bg-info text-dark">Timetable</span>
+                                    @else
+                                        <span class="badge bg-secondary">{{ ucfirst(str_replace('_', ' ', $request->type)) }}</span>
+                                    @endif
+                                </td>
+                                <td>{{ $request->center->name ?? 'Unknown Center' }}</td>
+                                <td>#{{ $request->reference_id }}</td>
+                                <td>
+                                    <span class="badge bg-{{ $request->status === 'Pending' ? 'warning text-dark' : ($request->status === 'Approved' ? 'success' : 'danger') }}">
+                                        {{ $request->status }}
+                                    </span>
+                                </td>
+                                <td>{{ $request->created_at->format('d M Y, h:i A') }}</td>
+                                <td>
+                                    @if($request->status === 'Pending')
+                                        <form action="{{ route('approvals.approve', $request->id) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Approve">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal{{ $request->id }}" title="Reject">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+
+                                        <!-- Reject Modal -->
+                                        <div class="modal fade" id="rejectModal{{ $request->id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <form action="{{ route('approvals.reject', $request->id) }}" method="POST" class="modal-content">
+                                                    @csrf
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Reject Request #{{ $request->id }}</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Rejection Remarks</label>
+                                                            <textarea name="remarks" class="form-control" rows="3" required placeholder="Provide a reason for rejection..."></textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-danger">Reject</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @else
+                                        @if($request->remarks)
+                                            <button class="btn btn-sm btn-link p-0 text-muted" data-bs-toggle="tooltip" title="{{ $request->remarks }}">
+                                                <i class="bi bi-info-circle"></i>
+                                            </button>
+                                        @endif
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">No approval requests found.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        })
+    });
+</script>
+@endpush
