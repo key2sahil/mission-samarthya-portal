@@ -20,8 +20,9 @@
                     <div class="mb-3">
                         <label class="form-label">Full Name <span class="required-star">*</span></label>
                         <input type="text" name="full_name" class="form-control @error('full_name') is-invalid @enderror"
-                            value="{{ old('full_name', $profile?->full_name) }}" required>
+                            value="{{ old('full_name', $profile?->full_name ?? $user->name) }}" required>
                         @error('full_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="form-text">This name is visible to district admin.</div>
                     </div>
 
                     <div class="mb-3">

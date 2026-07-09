@@ -17,6 +17,24 @@ class UserService
     public function create(array $data): User
     {
         return DB::transaction(function () use ($data) {
+
+            // For center coordinators, derive username from the center code
+            if ($data['role'] === 'center_coordinator' && ! empty($data['center_id'])) {
+                $center = \App\Models\Center::findOrFail($data['center_id']);
+                $data['username'] = strtolower($center->center_code);
+            }
+
+            // Ensure username uniqueness (append suffix if collision exists)
+            if (! empty($data['username'])) {
+                $base     = $data['username'];
+                $suffix   = 1;
+                $username = $base;
+                while (User::where('username', $username)->exists()) {
+                    $username = $base . $suffix++;
+                }
+                $data['username'] = $username;
+            }
+
             $user = User::create([
                 'name'                 => $data['name'],
                 'username'             => $data['username'],
@@ -61,6 +79,7 @@ class UserService
             return $user;
         });
     }
+
 
     /**
      * Update a user.

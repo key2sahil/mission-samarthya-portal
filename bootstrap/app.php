@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role'             => \App\Http\Middleware\RoleMiddleware::class,
             'profile.complete' => \App\Http\Middleware\EnsureProfileComplete::class,
+            'demo.stage'       => \App\Http\Middleware\DemoStageMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
