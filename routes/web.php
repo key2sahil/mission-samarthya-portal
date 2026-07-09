@@ -85,6 +85,7 @@ Route::middleware(['auth'])->group(function () {
             
             // Submission and Approval Workflow
             Route::post('/{timetable}/submit', [App\Http\Controllers\TimetableController::class, 'submit'])->name('submit');
+            Route::post('/{timetable}/request-edit', [App\Http\Controllers\TimetableController::class, 'requestEdit'])->name('request-edit');
             Route::post('/{timetable}/approve', [App\Http\Controllers\TimetableController::class, 'approve'])->name('approve')->middleware('role:district_admin');
             Route::post('/{timetable}/reject', [App\Http\Controllers\TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
         });

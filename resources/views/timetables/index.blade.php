@@ -135,6 +135,13 @@
                                                     </div>
                                                 </div>
                                             @endif
+                                        @elseif(auth()->user()->isCenterCoordinator() && ($t->status === 'Submitted' || $t->status === 'Approved'))
+                                            <form action="{{ route('timetables.request-edit', $t->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Request permission to edit this session from the District Admin?')">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Request Edit Permission">
+                                                    <i class="bi bi-unlock"></i>
+                                                </button>
+                                            </form>
                                         @endif
                                     </td>
                                 </tr>
@@ -298,7 +305,23 @@
             },
             events: events,
             eventClick: function(info) {
-                alert('Topic: ' + info.event.title + '\nStatus: ' + timetables.find(t => t.id == info.event.id).status);
+                const session = timetables.find(t => t.id == info.event.id);
+                const statusColor = session.status === 'Approved' ? '#28a745' : (session.status === 'Submitted' ? '#17a2b8' : (session.status === 'Draft' ? '#ffc107' : '#dc3545'));
+                Swal.fire({
+                    title: '<h5 class="mb-0">Session Details</h5>',
+                    html: `
+                        <div class="text-start mt-3" style="font-size: 0.95rem;">
+                            <p class="mb-2"><i class="bi bi-book text-muted me-2"></i><strong>Topic:</strong> ${info.event.title}</p>
+                            <p class="mb-2"><i class="bi bi-calendar-event text-muted me-2"></i><strong>Date:</strong> ${session.date}</p>
+                            <p class="mb-2"><i class="bi bi-clock text-muted me-2"></i><strong>Time:</strong> ${session.start_time} to ${session.end_time}</p>
+                            <p class="mb-2"><i class="bi bi-geo-alt text-muted me-2"></i><strong>Mode:</strong> ${session.mode}</p>
+                            <p class="mb-0"><i class="bi bi-info-circle text-muted me-2"></i><strong>Status:</strong> <span class="badge" style="background-color: ${statusColor}">${session.status}</span></p>
+                        </div>
+                    `,
+                    icon: 'info',
+                    confirmButtonColor: '#1a3a6b',
+                    confirmButtonText: 'Close'
+                });
             }
         });
         calendar.render();

@@ -175,6 +175,26 @@ class TimetableController extends Controller
         return redirect()->back()->with('success', 'Timetable submitted for approval.');
     }
 
+    public function requestEdit(Timetable $timetable)
+    {
+        if ($timetable->center_id !== auth()->user()->center_id) {
+            abort(403);
+        }
+        
+        if ($timetable->status !== 'Submitted' && $timetable->status !== 'Approved') {
+            return back()->with('error', 'You can only request edit access for submitted or approved sessions.');
+        }
+        
+        \App\Models\ApprovalRequest::create([
+            'center_id' => $timetable->center_id,
+            'type' => 'timetable',
+            'reference_id' => $timetable->id,
+            'status' => 'Pending'
+        ]);
+        
+        return back()->with('success', 'Edit request sent to District Admin.');
+    }
+
     public function approve(Request $request, Timetable $timetable)
     {
         $timetable->update(['status' => 'Approved']);
