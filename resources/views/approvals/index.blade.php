@@ -16,7 +16,7 @@
                             <th>ID</th>
                             <th>Type</th>
                             <th>Center</th>
-                            <th>Reference ID</th>
+                            <th>Request Details</th>
                             <th>Status</th>
                             <th>Submitted At</th>
                             <th>Action</th>
@@ -34,7 +34,23 @@
                                     @endif
                                 </td>
                                 <td>{{ $request->center->center_name ?? 'Unknown Center' }}</td>
-                                <td>#{{ $request->reference_id }}</td>
+                                <td>
+                                    @if($request->type === 'timetable' && $request->timetable)
+                                        <div class="small">
+                                            <strong>Batch:</strong> {{ $request->timetable->batch->course->course_name ?? 'N/A' }} - {{ $request->timetable->batch->batch_name ?? 'N/A' }}<br>
+                                            <strong>Topic:</strong> {{ $request->timetable->topic_details }}<br>
+                                            <strong>Date:</strong> {{ \Carbon\Carbon::parse($request->timetable->date)->format('d M Y') }} ({{ date('h:i A', strtotime($request->timetable->start_time)) }} - {{ date('h:i A', strtotime($request->timetable->end_time)) }})
+                                        </div>
+                                    @elseif($request->type === 'participant_edit' && $request->participant)
+                                        <div class="small">
+                                            <strong>Participant:</strong> {{ $request->participant->name }}<br>
+                                            <strong>Aadhaar:</strong> XXXX-XXXX-{{ substr($request->participant->aadhaar_number, -4) }}<br>
+                                            <a href="{{ route('participants.show', $request->participant->id) }}" target="_blank" class="text-decoration-none text-primary">View Profile <i class="bi bi-box-arrow-up-right"></i></a>
+                                        </div>
+                                    @else
+                                        <span class="text-muted">No details available (Ref: #{{ $request->reference_id }})</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <span class="badge bg-{{ $request->status === 'Pending' ? 'warning text-dark' : ($request->status === 'Approved' ? 'success' : 'danger') }}">
                                         {{ $request->status }}

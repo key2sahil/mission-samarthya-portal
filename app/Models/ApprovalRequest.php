@@ -15,4 +15,14 @@ class ApprovalRequest extends Model
     {
         return $this->belongsTo(Center::class);
     }
+
+    public function timetable()
+    {
+        return $this->belongsTo(Timetable::class, 'reference_id');
+    }
+
+    public function participant()
+    {
+        return $this->belongsTo(Participant::class, 'reference_id');
+    }
 }
