@@ -69,6 +69,9 @@
                                     <td>
                                         @if($t->status === 'Draft' || $t->status === 'Rejected')
                                             @if(auth()->user()->isCenterCoordinator())
+                                                <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editTimetableModal{{ $t->id }}" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
                                                 <form action="{{ route('timetables.submit', $t->id) }}" method="POST" class="d-inline">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-outline-primary" title="Submit">
@@ -82,6 +85,55 @@
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
+
+                                                <!-- Edit Modal -->
+                                                <div class="modal fade text-start" id="editTimetableModal{{ $t->id }}" tabindex="-1">
+                                                    <div class="modal-dialog">
+                                                        <form action="{{ route('timetables.update', $t->id) }}" method="POST" class="modal-content">
+                                                            @csrf
+                                                            @method('PUT')
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title">Edit Timetable Session</h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">Date</label>
+                                                                    <input type="date" name="date" class="form-control" value="{{ $t->date }}" required>
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">Topic Details</label>
+                                                                    <input type="text" name="topic_details" class="form-control" value="{{ $t->topic_details }}" required>
+                                                                </div>
+                                                                <div class="row">
+                                                                    <div class="col-md-6 mb-3">
+                                                                        <label class="form-label">Start Time</label>
+                                                                        <input type="time" name="start_time" class="form-control" value="{{ date('H:i', strtotime($t->start_time)) }}" required>
+                                                                    </div>
+                                                                    <div class="col-md-6 mb-3">
+                                                                        <label class="form-label">End Time</label>
+                                                                        <input type="time" name="end_time" class="form-control" value="{{ date('H:i', strtotime($t->end_time)) }}" required>
+                                                                    </div>
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">Mode</label>
+                                                                    <select name="mode" class="form-select" required>
+                                                                        <option value="Offline" {{ $t->mode === 'Offline' ? 'selected' : '' }}>Offline</option>
+                                                                        <option value="Online" {{ $t->mode === 'Online' ? 'selected' : '' }}>Online</option>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="mb-3">
+                                                                    <label class="form-label">Meeting Link (if Online)</label>
+                                                                    <input type="url" name="meeting_link" class="form-control" value="{{ $t->meeting_link }}">
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                                <button type="submit" class="btn btn-primary">Update Draft</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
                                             @endif
                                         @endif
                                     </td>
