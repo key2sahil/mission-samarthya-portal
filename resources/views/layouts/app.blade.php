@@ -213,15 +213,19 @@
         }
 
         .must-change-password-alert {
-            position: sticky; top: var(--topbar-height); z-index: 998;
+            position: fixed; top: var(--topbar-height); left: var(--sidebar-width); right: 0; z-index: 998;
             margin: 0; border-radius: 0; border: none; border-bottom: 1px solid #fcd34d;
             background: #fffbeb; color: #92400e; padding: 0.6rem 1.75rem;
             font-size: 0.85rem;
         }
+        body.has-password-alert .main-content { margin-top: calc(var(--topbar-height) + 38px); }
+        @media (max-width: 991px) {
+            .must-change-password-alert { left: 0; }
+        }
     </style>
     @stack('styles')
 </head>
-<body>
+<body class="{{ auth()->check() && auth()->user()->must_change_password ? 'has-password-alert' : '' }}">
     <!-- Sidebar Overlay -->
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
 
