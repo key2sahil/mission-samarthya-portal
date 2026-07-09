@@ -16,7 +16,7 @@ class TimetableController extends Controller
         $user = auth()->user();
         
         if ($user->isCenterCoordinator()) {
-            $center_id = $user->coordinatorProfile->center_id;
+            $center_id = $user->center_id;
             $batches = Batch::where('center_id', $center_id)->get();
             $timetables = Timetable::where('center_id', $center_id)->get();
         } else {
@@ -44,7 +44,7 @@ class TimetableController extends Controller
             'meeting_link' => 'nullable|url'
         ]);
 
-        $data['center_id'] = $user->coordinatorProfile->center_id;
+        $data['center_id'] = $user->center_id;
         $data['status'] = 'Draft';
 
         Timetable::create($data);
@@ -107,7 +107,7 @@ class TimetableController extends Controller
 
         $user = auth()->user();
         $batch_id = $request->batch_id;
-        $center_id = $user->coordinatorProfile->center_id;
+        $center_id = $user->center_id;
 
         $file = $request->file('file');
         $handle = fopen($file->getRealPath(), 'r');
