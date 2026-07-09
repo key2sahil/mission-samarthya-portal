@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Participant;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class ParticipantController extends Controller
+{
+    public function index()
+    {
+        $user = auth()->user();
+        if ($user->isCenterCoordinator()) {
+            $participants = Participant::where('center_id', $user->center_id)->latest()->get();
+        } else {
+            $participants = Participant::with('center')->latest()->get();
+        }
+        
+        return view('participants.index', compact('participants'));
+    }
+
+    public function create()
+    {
+        if (!auth()->user()->isCenterCoordinator()) {
+            abort(403, 'Only Coordinators can register participants.');
+        }
+        return view('participants.create');
+    }
+
+    public function store(Request $request)
+    {
+        if (!auth()->user()->isCenterCoordinator()) {
+            abort(403);
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'gender' => 'required|string',
+            'dob' => 'required|date|before:today',
+            'aadhaar_number' => 'required|digits:12',
+            'mobile_number' => 'required|digits:10',
+            'educational_qualification' => 'required|string',
+            'current_educational_status' => 'required|string',
+            'category' => 'required|string',
+            'address' => 'required|string',
+            'village' => 'required|string',
+            'block' => 'required|string',
+            'district' => 'required|string',
+            'photo_data' => 'required|string'
+        ]);
+
+        $center_id = auth()->user()->center_id;
+
+        // Check Unique Aadhaar per center
+        $exists = Participant::where('center_id', $center_id)
+            ->where('aadhaar_number', $data['aadhaar_number'])
+            ->exists();
+            
+        if ($exists) {
+            return back()->withErrors(['aadhaar_number' => 'This Aadhaar number is already registered at this center.'])->withInput();
+        }
+
+        // Process Base64 Image
+        if (preg_match('/^data:image\/(\w+);base64,/', $data['photo_data'], $type)) {
+            $data['photo_data'] = substr($data['photo_data'], strpos($data['photo_data'], ',') + 1);
+            $type = strtolower($type[1]); // jpg, png, gif
+
+            if (!in_array($type, [ 'jpg', 'jpeg', 'gif', 'png' ])) {
+                return back()->withErrors(['photo_data' => 'invalid image type'])->withInput();
+            }
+            $data['photo_data'] = str_replace( ' ', '+', $data['photo_data'] );
+            $data['photo_data'] = base64_decode($data['photo_data']);
+            
+            $fileName = 'participant_' . $center_id . '_' . $data['aadhaar_number'] . '_' . time() . '.' . $type;
+            Storage::disk('public')->put('participants/' . $fileName, $data['photo_data']);
+            $photo_path = 'participants/' . $fileName;
+        } else {
+            return back()->withErrors(['photo_data' => 'Invalid photo capture data.'])->withInput();
+        }
+
+        unset($data['photo_data']);
+        $data['photo_path'] = $photo_path;
+        $data['center_id'] = $center_id;
+        $data['registration_status'] = 'Draft';
+
+        Participant::create($data);
+
+        return redirect()->route('participants.index')->with('success', 'Participant registered successfully as Draft.');
+    }
+
+    public function show(Participant $participant)
+    {
+        return view('participants.show', compact('participant'));
+    }
+
+    public function submit(Participant $participant)
+    {
+        if (!auth()->user()->isCenterCoordinator() || $participant->center_id !== auth()->user()->center_id) {
+            abort(403);
+        }
+
+        if ($participant->registration_status !== 'Draft') {
+            return back()->with('error', 'Only drafts can be submitted.');
+        }
+
+        $participant->update(['registration_status' => 'Submitted']);
+
+        return back()->with('success', 'Participant profile submitted successfully and is now locked.');
+    }
+    
+    public function requestEdit(Participant $participant)
+    {
+        if (!auth()->user()->isCenterCoordinator() || $participant->center_id !== auth()->user()->center_id) {
+            abort(403);
+        }
+        
+        if ($participant->registration_status !== 'Submitted') {
+            return back()->with('error', 'Only submitted profiles require edit requests.');
+        }
+        
+        \App\Models\ApprovalRequest::create([
+            'center_id' => $participant->center_id,
+            'type' => 'participant_edit',
+            'reference_id' => $participant->id,
+            'status' => 'Pending'
+        ]);
+        
+        return back()->with('success', 'Edit request sent to District Admin.');
+    }
+}

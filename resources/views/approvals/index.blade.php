@@ -33,7 +33,7 @@
                                         <span class="badge bg-secondary">{{ ucfirst(str_replace('_', ' ', $request->type)) }}</span>
                                     @endif
                                 </td>
-                                <td>{{ $request->center->name ?? 'Unknown Center' }}</td>
+                                <td>{{ $request->center->center_name ?? 'Unknown Center' }}</td>
                                 <td>#{{ $request->reference_id }}</td>
                                 <td>
                                     <span class="badge bg-{{ $request->status === 'Pending' ? 'warning text-dark' : ($request->status === 'Approved' ? 'success' : 'danger') }}">

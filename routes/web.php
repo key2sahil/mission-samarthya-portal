@@ -89,6 +89,16 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/{timetable}/reject', [App\Http\Controllers\TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
         });
 
+        // Participants (Phase 2)
+        Route::prefix('participants')->name('participants.')->group(function () {
+            Route::get('/', [App\Http\Controllers\ParticipantController::class, 'index'])->name('index');
+            Route::get('/create', [App\Http\Controllers\ParticipantController::class, 'create'])->name('create');
+            Route::post('/', [App\Http\Controllers\ParticipantController::class, 'store'])->name('store');
+            Route::get('/{participant}', [App\Http\Controllers\ParticipantController::class, 'show'])->name('show');
+            Route::post('/{participant}/submit', [App\Http\Controllers\ParticipantController::class, 'submit'])->name('submit');
+            Route::post('/{participant}/request-edit', [App\Http\Controllers\ParticipantController::class, 'requestEdit'])->name('request-edit');
+        });
+
         // -------------------------------------------------------
         // District Admin Only Routes
         // -------------------------------------------------------
