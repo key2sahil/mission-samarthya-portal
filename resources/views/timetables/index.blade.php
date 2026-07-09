@@ -4,7 +4,7 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Timetable Management</h2>
-        @if(auth()->user()->hasRole('center_coordinator'))
+        @if(auth()->user()->isCenterCoordinator())
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTimetableModal">
                 <i class="fas fa-plus"></i> Add Session
             </button>

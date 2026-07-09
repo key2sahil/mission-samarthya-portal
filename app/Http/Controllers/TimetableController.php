@@ -15,7 +15,7 @@ class TimetableController extends Controller
         
         $user = auth()->user();
         
-        if ($user->hasRole('center_coordinator')) {
+        if ($user->isCenterCoordinator()) {
             $center_id = $user->coordinatorProfile->center_id;
             $batches = Batch::where('center_id', $center_id)->get();
             $timetables = Timetable::where('center_id', $center_id)->get();
