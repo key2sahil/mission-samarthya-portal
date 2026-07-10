@@ -162,25 +162,25 @@
 @push('scripts')
 <script>
 function validateResetPassword(e, id) {
-    const pwd    = document.getElementById('newPwd' + id).value;
+    const pwd     = document.getElementById('newPwd' + id).value;
     const confirm = document.getElementById('newPwdConfirm' + id).value;
-    const errEl  = document.getElementById('pwdError' + id);
+    const errEl   = document.getElementById('pwdError' + id);
+    const ALLOWED_SPECIAL = /[@#!$%&*_\-\.]/;
+    const ALLOWED_CHARS   = /^[a-zA-Z0-9@#!$%&*_\-\.]+$/;
 
-    if (pwd.length < 8) {
+    let msg = '';
+    if (pwd.length < 8)                  msg = 'At least 8 characters required.';
+    else if (pwd.length > 64)            msg = 'Maximum 64 characters allowed.';
+    else if (!/[A-Z]/.test(pwd))         msg = 'Must contain at least 1 uppercase letter (A–Z).';
+    else if (!/[a-z]/.test(pwd))         msg = 'Must contain at least 1 lowercase letter (a–z).';
+    else if (!/[0-9]/.test(pwd))         msg = 'Must contain at least 1 number (0–9).';
+    else if (!ALLOWED_SPECIAL.test(pwd)) msg = 'Must contain at least 1 special character: @ # ! $ % & * _ - .';
+    else if (!ALLOWED_CHARS.test(pwd))   msg = 'Only letters, numbers and @ # ! $ % & * _ - . are allowed.';
+    else if (pwd !== confirm)            msg = 'Passwords do not match. Please re-enter.';
+
+    if (msg) {
         e.preventDefault();
-        errEl.textContent = 'Password must be at least 8 characters.';
-        errEl.style.display = 'block';
-        return false;
-    }
-    if (!/[a-zA-Z]/.test(pwd) || !/[0-9]/.test(pwd)) {
-        e.preventDefault();
-        errEl.textContent = 'Password must contain at least 1 letter and 1 number.';
-        errEl.style.display = 'block';
-        return false;
-    }
-    if (pwd !== confirm) {
-        e.preventDefault();
-        errEl.textContent = 'Passwords do not match. Please re-enter.';
+        errEl.textContent = msg;
         errEl.style.display = 'block';
         return false;
     }

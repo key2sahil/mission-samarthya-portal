@@ -89,7 +89,7 @@ class UserController extends Controller
     public function resetPassword(Request $request, User $user)
     {
         $request->validate([
-            'new_password' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'new_password' => ['required', 'confirmed', 'min:8', 'max:64', 'regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#!\$%&\*_\-\.])([a-zA-Z0-9@#!\$%&\*_\-\.]+)$/'],
         ]);
 
         $this->userService->resetPassword($user, $request->new_password);
