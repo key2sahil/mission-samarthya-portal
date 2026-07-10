@@ -13,7 +13,7 @@
                 <table class="table table-hover mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>ID</th>
+                            <th>#</th>
                             <th>Type</th>
                             <th>Center</th>
                             <th>Request Details</th>
@@ -25,7 +25,7 @@
                     <tbody>
                         @forelse($requests as $request)
                             <tr>
-                                <td>#{{ $request->id }}</td>
+                                <td>{{ $requests->firstItem() + $loop->index }}</td>
                                 <td>
                                     @if($request->type === 'timetable')
                                         <span class="badge bg-info text-dark">Timetable Submission</span>
