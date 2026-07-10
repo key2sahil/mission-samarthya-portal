@@ -113,22 +113,23 @@
                                             <h6 class="modal-title">Reset Password</h6>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
-                                        <form method="POST" action="{{ route('users.reset-password', $user) }}">
+                                        <form method="POST" action="{{ route('users.reset-password', $user) }}" id="resetPwdForm{{ $user->id }}" onsubmit="return validateResetPassword(event, {{ $user->id }})">
                                             @csrf
                                             <div class="modal-body">
                                                 <p class="small text-muted mb-2">Setting new password for <strong>{{ $user->name }}</strong></p>
                                                 <div class="mb-2">
-                                                <div class="input-group input-group-sm mb-2">
-                                                    <input type="password" name="new_password" class="form-control" placeholder="New Password" required>
-                                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
-                                                </div>
+                                                    <div class="input-group input-group-sm mb-1">
+                                                        <input type="password" id="newPwd{{ $user->id }}" name="new_password" class="form-control" placeholder="New Password" required>
+                                                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                                    </div>
                                                 </div>
                                                 <div>
-                                                <div class="input-group input-group-sm mb-2">
-                                                    <input type="password" name="new_password_confirmation" class="form-control" placeholder="Confirm Password" required>
-                                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                                    <div class="input-group input-group-sm mb-1">
+                                                        <input type="password" id="newPwdConfirm{{ $user->id }}" name="new_password_confirmation" class="form-control" placeholder="Confirm Password" required>
+                                                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                                    </div>
                                                 </div>
-                                                </div>
+                                                <div id="pwdError{{ $user->id }}" class="text-danger small mt-2" style="display:none"></div>
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
