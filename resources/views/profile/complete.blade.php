@@ -42,13 +42,13 @@
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Mobile <span class="required-star">*</span></label>
                             <input type="text" name="mobile" class="form-control @error('mobile') is-invalid @enderror"
-                                value="{{ old('mobile', $profile->mobile) }}" placeholder="10-digit mobile" maxlength="10" required>
+                                value="{{ old('mobile', $profile->mobile ?? $user->mobile) }}" placeholder="10-digit mobile" maxlength="10" required>
                             @error('mobile')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Email</label>
                             <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
-                                value="{{ old('email', $profile->email) }}">
+                                value="{{ old('email', $profile->email ?? $user->email) }}">
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
