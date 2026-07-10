@@ -51,8 +51,11 @@
                                 <td>{{ $p->center->center_name ?? '-' }}</td>
                                 @endif
                                 <td>
-                                    <span class="badge bg-{{ $p->registration_status === 'Submitted' ? 'success' : 'secondary' }}">
+                                    <span class="badge bg-{{ $p->registration_status === 'Approved' ? 'success' : ($p->registration_status === 'Submitted' ? 'info' : ($p->registration_status === 'Rejected' ? 'danger' : 'secondary')) }}">
                                         {{ $p->registration_status }}
+                                        @if($p->registration_status === 'Rejected' && $p->latestRejection)
+                                            <i class="bi bi-info-circle ms-1" data-bs-toggle="tooltip" title="Reason: {{ $p->latestRejection->remarks }}" style="cursor: help;"></i>
+                                        @endif
                                     </span>
                                 </td>
                                 <td>

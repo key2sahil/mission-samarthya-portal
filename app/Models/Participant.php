@@ -15,4 +15,12 @@ class Participant extends Model
     {
         return $this->belongsTo(Center::class);
     }
+
+    public function latestRejection()
+    {
+        return $this->hasOne(ApprovalRequest::class, 'reference_id')
+            ->whereIn('type', ['participant', 'participant_edit'])
+            ->where('status', 'Rejected')
+            ->latestOfMany();
+    }
 }

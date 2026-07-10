@@ -470,6 +470,14 @@
             document.getElementById('sidebarOverlay').classList.remove('open');
         }
 
+        // Initialize tooltips
+        document.addEventListener('DOMContentLoaded', function () {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+        });
+
         // --- Live Notifications Polling ---
         let lastUnreadCount = {{ \App\Services\NotificationService::unreadCount(auth()->id()) ?? 0 }};
         

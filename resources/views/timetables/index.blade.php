@@ -59,6 +59,9 @@
                                             title="{{ $t->status === 'Draft' ? 'Editable — save & re-submit when done' : '' }}">
                                             {{ $t->status }}
                                             @if($t->status === 'Draft')<i class="bi bi-pencil-square ms-1" style="font-size:0.75rem"></i>@endif
+                                            @if($t->status === 'Rejected' && $t->latestRejection)
+                                                <i class="bi bi-info-circle ms-1" data-bs-toggle="tooltip" title="Reason: {{ $t->latestRejection->remarks }}" style="cursor: help;"></i>
+                                            @endif
                                         </span>
                                     </td>
                                     <td>

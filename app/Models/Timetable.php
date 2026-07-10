@@ -20,4 +20,12 @@ class Timetable extends Model
     {
         return $this->belongsTo(Center::class);
     }
+
+    public function latestRejection()
+    {
+        return $this->hasOne(ApprovalRequest::class, 'reference_id')
+            ->whereIn('type', ['timetable', 'timetable_edit'])
+            ->where('status', 'Rejected')
+            ->latestOfMany();
+    }
 }
