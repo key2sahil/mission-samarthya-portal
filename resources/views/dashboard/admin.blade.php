@@ -49,6 +49,43 @@
     </div>
 </div>
 
+{{-- Phase 3 Stage 4: Compliance Overlay --}}
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="card border-0 bg-light shadow-sm">
+            <div class="card-body">
+                <h6 class="mb-3 text-uppercase fw-bold text-muted"><i class="bi bi-shield-check me-2"></i>Compliance & Monitoring</h6>
+                <div class="row g-3 text-center">
+                    <div class="col-md-3">
+                        <div class="p-3 bg-white rounded border {{ $compliance['overdue_batches'] > 0 ? 'border-danger text-danger' : 'border-success text-success' }}">
+                            <h3 class="mb-0">{{ $compliance['overdue_batches'] }}</h3>
+                            <small>Overdue Batch Closures (>7 Days)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-white rounded border {{ $compliance['pending_timetables'] > 0 ? 'border-warning text-warning' : 'border-success text-success' }}">
+                            <h3 class="mb-0">{{ $compliance['pending_timetables'] }}</h3>
+                            <small>Active Batches Missing Timetables</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-white rounded border {{ $compliance['pending_coordinators'] > 0 ? 'border-danger text-danger' : 'border-success text-success' }}">
+                            <h3 class="mb-0">{{ $compliance['pending_coordinators'] }}</h3>
+                            <small>Centers Missing Coordinators</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3 bg-primary text-white rounded border border-primary">
+                            <h3 class="mb-0">{{ $compliance['todays_attendance'] }}</h3>
+                            <small>Total Participants Present Today</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Phase 2 Stats Row --}}
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">

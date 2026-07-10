@@ -39,6 +39,13 @@ class DashboardController extends Controller
             'active_enrollments'    => \App\Models\Enrollment::whereIn('status', ['Enrolled', 'Ongoing'])->count(),
         ];
 
+        $compliance = [
+            'overdue_batches' => Batch::where('is_deleted', 0)->where('status', 'due_for_completion')->where('end_date', '<', now()->subDays(7))->count(),
+            'pending_timetables' => Batch::where('is_deleted', 0)->where('status', 'active')->doesntHave('timetables')->count(),
+            'pending_coordinators' => Center::where('is_deleted', 0)->where('status', 'active')->whereNull('coordinator_id')->count(),
+            'todays_attendance' => \App\Models\Attendance::whereDate('attendance_date', now()->toDateString())->sum('present_count'),
+        ];
+
         $recentNotifications = Notification::where('user_id', auth()->id())
             ->where('is_deleted', 0)
             ->orderByDesc('created_at')
@@ -59,7 +66,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('dashboard.admin', compact('stats', 'recentNotifications', 'batchesDue', 'upcomingBatches'));
+        return view('dashboard.admin', compact('stats', 'compliance', 'recentNotifications', 'batchesDue', 'upcomingBatches'));
     }
 
     private function coordinatorDashboard()
