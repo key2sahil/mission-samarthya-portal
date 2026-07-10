@@ -579,40 +579,95 @@
             });
         }
 
-        // Generic logic to re-open a modal if a form inside it failed validation/backend checks
-        document.addEventListener('DOMContentLoaded', function() {
-            const hasErrors = document.querySelector('.alert-danger, .invalid-feedback, .is-invalid') !== null;
-            const lastModalId = sessionStorage.getItem('last_submitted_modal_id');
-            
-            if (hasErrors && lastModalId) {
-                const modalEl = document.getElementById(lastModalId);
-                if (modalEl) {
-                    // Slight delay to ensure DOM is fully ready and CSS transitions don't block
-                    setTimeout(() => {
-                        const modal = new bootstrap.Modal(modalEl);
-                        modal.show();
-                    }, 100);
-                }
-            }
-            
-            sessionStorage.removeItem('last_submitted_modal_id');
-        });
-
-        // Use event delegation to catch ALL form submissions and submit button clicks
+        // Generic AJAX form submission for Modals to display validation errors inline
         document.addEventListener('submit', function(e) {
-            const modal = e.target.closest('.modal');
-            if (modal && modal.id) {
-                sessionStorage.setItem('last_submitted_modal_id', modal.id);
-            }
-        });
-
-        document.addEventListener('click', function(e) {
-            const btn = e.target.closest('button[type="submit"], input[type="submit"]');
-            if (btn) {
-                const modal = btn.closest('.modal');
-                if (modal && modal.id) {
-                    sessionStorage.setItem('last_submitted_modal_id', modal.id);
+            const form = e.target;
+            const modal = form.closest('.modal');
+            
+            // Only intercept forms inside modals that are NOT using confirmSwal (since confirmSwal handles its own flow)
+            // Wait, confirmSwal triggers form.submit() programmatically, which bypasses this listener anyway.
+            // But if the form has a normal submit button, we catch it here.
+            if (modal) {
+                e.preventDefault();
+                
+                const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
                 }
+
+                // Clear previous errors
+                form.querySelectorAll('.invalid-feedback.ajax-error').forEach(el => el.remove());
+                form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+                const existingAlert = form.querySelector('.alert.ajax-error');
+                if (existingAlert) existingAlert.remove();
+
+                fetch(form.action, {
+                    method: form.method || 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    redirect: 'manual'
+                })
+                .then(response => {
+                    if (response.type === 'opaqueredirect') {
+                        // Success! Controller returned a redirect (e.g. back()->with('success'))
+                        window.location.reload();
+                        return;
+                    }
+                    
+                    if (!response.ok) {
+                        if (response.status === 422) {
+                            return response.json().then(data => {
+                                // Display validation errors
+                                if (data.errors) {
+                                    // Handle specific modal_error or general errors
+                                    if (data.errors.modal_error || data.errors.error) {
+                                        const msg = data.errors.modal_error ? data.errors.modal_error[0] : data.errors.error[0];
+                                        const alertHtml = `<div class="alert alert-danger ajax-error mb-3"><i class="bi bi-exclamation-triangle-fill me-1"></i> ${msg}</div>`;
+                                        const modalBody = form.querySelector('.modal-body');
+                                        if (modalBody) modalBody.insertAdjacentHTML('afterbegin', alertHtml);
+                                    }
+                                    
+                                    for (const field in data.errors) {
+                                        const input = form.querySelector(`[name="${field}"]`);
+                                        if (input) {
+                                            input.classList.add('is-invalid');
+                                            input.insertAdjacentHTML('afterend', `<div class="invalid-feedback ajax-error">${data.errors[field][0]}</div>`);
+                                        } else if (field !== 'modal_error' && field !== 'error') {
+                                            const alertHtml = `<div class="alert alert-danger ajax-error mb-3"><i class="bi bi-exclamation-triangle-fill me-1"></i> ${data.errors[field][0]}</div>`;
+                                            const modalBody = form.querySelector('.modal-body');
+                                            if (modalBody) modalBody.insertAdjacentHTML('afterbegin', alertHtml);
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            // Other server errors
+                            const alertHtml = `<div class="alert alert-danger ajax-error mb-3">An unexpected server error occurred (${response.status}).</div>`;
+                            const modalBody = form.querySelector('.modal-body');
+                            if (modalBody) modalBody.insertAdjacentHTML('afterbegin', alertHtml);
+                        }
+                    } else {
+                        // 200 OK (if controller returns JSON on success instead of redirect)
+                        window.location.reload();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const alertHtml = `<div class="alert alert-danger ajax-error mb-3">A network error occurred. Please try again.</div>`;
+                    const modalBody = form.querySelector('.modal-body');
+                    if (modalBody) modalBody.insertAdjacentHTML('afterbegin', alertHtml);
+                })
+                .finally(() => {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalBtnHtml;
+                    }
+                });
             }
         });
     </script>

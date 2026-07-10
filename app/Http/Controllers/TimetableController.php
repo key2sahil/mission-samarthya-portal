@@ -62,7 +62,7 @@ class TimetableController extends Controller
             ->exists();
 
         if ($overlapping) {
-            return back()->with('error', 'The selected time slot overlaps with an existing session at your center. Please choose a different time.')->withInput();
+            return back()->withErrors(['modal_error' => 'The selected time slot overlaps with an existing session at your center. Please choose a different time.'])->withInput();
         }
 
         Timetable::create($data);
@@ -101,7 +101,7 @@ class TimetableController extends Controller
             ->exists();
 
         if ($overlapping) {
-            return back()->with('error', 'The selected time slot overlaps with an existing session at your center. Please choose a different time.')->withInput();
+            return back()->withErrors(['modal_error' => 'The selected time slot overlaps with an existing session at your center. Please choose a different time.'])->withInput();
         }
 
         $timetable->update($data);
