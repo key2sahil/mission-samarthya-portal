@@ -184,6 +184,16 @@ class TimetableController extends Controller
         if ($timetable->status !== 'Submitted' && $timetable->status !== 'Approved') {
             return back()->with('error', 'You can only request edit access for submitted or approved sessions.');
         }
+
+        // Prevent duplicate requests
+        $existingRequest = \App\Models\ApprovalRequest::where('type', 'timetable_edit')
+            ->where('reference_id', $timetable->id)
+            ->where('status', 'Pending')
+            ->first();
+
+        if ($existingRequest) {
+            return back()->with('error', 'An edit request is already pending for this timetable.');
+        }
         
         \App\Models\ApprovalRequest::create([
             'center_id'    => $timetable->center_id,
