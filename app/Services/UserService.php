@@ -129,6 +129,14 @@ class UserService
     {
         $user->update(['status' => 'active']);
 
+        NotificationService::send(
+            $user->id,
+            'Account Activated',
+            'Your account has been activated by an administrator.',
+            'success',
+            'profile'
+        );
+
         AuditService::log(
             'User Management',
             'User Activated',
@@ -144,6 +152,14 @@ class UserService
     public function deactivate(User $user): void
     {
         $user->update(['status' => 'inactive']);
+
+        NotificationService::send(
+            $user->id,
+            'Account Deactivated',
+            'Your account has been deactivated by an administrator. You will not be able to log in.',
+            'danger',
+            'profile'
+        );
 
         AuditService::log(
             'User Management',
@@ -163,6 +179,14 @@ class UserService
             'password'             => Hash::make($newPassword),
             'must_change_password' => true,
         ]);
+
+        NotificationService::send(
+            $user->id,
+            'Password Reset',
+            'Your password was reset by an administrator. You must change it upon next login.',
+            'warning',
+            'security'
+        );
 
         AuditService::log(
             'User Management',
