@@ -106,10 +106,15 @@ class BatchService
         DB::transaction(function () use ($batch) {
             $batch->update(['status' => 'completed']);
 
+            // Sync Academic History: Move enrollments to Completed
+            \App\Models\Enrollment::where('batch_id', $batch->id)
+                ->whereIn('status', ['Enrolled', 'Ongoing'])
+                ->update(['status' => 'Completed']);
+
             AuditService::log(
                 'Batch Management',
                 'Batch Completed',
-                "Coordinator confirmed completion of batch '{$batch->batch_name}'",
+                "Coordinator confirmed completion of batch '{$batch->batch_name}' and participants were moved to Completed status.",
                 $batch->id,
                 'Batch'
             );
