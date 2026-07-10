@@ -74,7 +74,7 @@ Route::middleware(['auth'])->group(function () {
         });
 
         // Phase 3: Reports
-        Route::middleware('demo.phase:3')->group(function () {
+        Route::middleware('demo.stage:1,3')->group(function () {
             Route::prefix('reports')->name('reports.')->group(function () {
                 Route::get('/', [ReportController::class, 'index'])->name('index');
                 Route::get('/attendance', [ReportController::class, 'exportAttendance'])->name('attendance');
