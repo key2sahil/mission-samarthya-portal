@@ -81,7 +81,7 @@
                                 @if($center->status === 'active')
                                     <form method="POST" action="{{ route('centers.deactivate', $center) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="return confirm('Deactivate this center?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="confirmSwal(event, 'Deactivate this center?', this)">
                                             <i class="bi bi-pause-circle"></i>
                                         </button>
                                     </form>

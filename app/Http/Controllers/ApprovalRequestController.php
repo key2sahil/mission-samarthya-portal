@@ -50,7 +50,9 @@ class ApprovalRequestController extends Controller
         $request->validate(['remarks' => 'required|string']);
 
         if ($approval->status !== 'Pending') {
-            return back()->with('error', 'Request is already processed.');
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'modal_error' => 'Request is already processed.'
+            ]);
         }
 
         $approval->update([

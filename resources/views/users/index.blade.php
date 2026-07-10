@@ -85,7 +85,7 @@
                                     @if($user->status === 'active')
                                         <form method="POST" action="{{ route('users.deactivate', $user) }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="return confirm('Deactivate this user?')">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="confirmSwal(event, 'Deactivate this user?', this)">
                                                 <i class="bi bi-pause-circle"></i>
                                             </button>
                                         </form>

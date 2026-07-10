@@ -36,7 +36,7 @@
                                 @if($course->status === 'active')
                                     <form method="POST" action="{{ route('courses.deactivate', $course) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="return confirm('Deactivate this course?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="confirmSwal(event, 'Deactivate this course?', this)">
                                             <i class="bi bi-pause-circle"></i>
                                         </button>
                                     </form>
