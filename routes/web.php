@@ -13,6 +13,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AttendanceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -132,6 +133,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
         Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
         Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
+
+        // Phase 3: Attendance
+        Route::prefix('attendance')->name('attendance.')->group(function () {
+            Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::get('/select-session', [AttendanceController::class, 'selectSession'])->name('select-session');
+            Route::get('/create/{timetable}', [AttendanceController::class, 'create'])->name('create');
+            Route::post('/', [AttendanceController::class, 'store'])->name('store');
+            Route::get('/{attendance}', [AttendanceController::class, 'show'])->name('show');
+        });
 
         // -------------------------------------------------------
         // District Admin Only Routes

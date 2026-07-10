@@ -366,6 +366,20 @@
                 </a>
             </div>
 
+            {{-- Attendance: Phase 3 --}}
+            <div class="nav-item">
+                @if(env('DEMO_PHASE', 1) >= 3)
+                    <a href="{{ route('attendance.index') }}" class="{{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+                        <i class="bi bi-camera-video"></i> Daily Attendance
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-camera-video"></i> Daily Attendance
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i> Phase 3</span>
+                    </a>
+                @endif
+            </div>
+
             @if(auth()->user()->isCenterCoordinator())
             <div class="nav-section-title">Profile</div>
             <div class="nav-item">
