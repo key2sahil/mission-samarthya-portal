@@ -62,8 +62,10 @@
                                         <small>{{ $t->topic_details }}</small>
                                     </td>
                                     <td>
-                                        <span class="badge bg-{{ $t->status === 'Approved' ? 'success' : ($t->status === 'Draft' ? 'secondary' : 'info') }}">
+                                        <span class="badge bg-{{ $t->status === 'Approved' ? 'success' : ($t->status === 'Submitted' ? 'info' : ($t->status === 'Rejected' ? 'danger' : 'secondary')) }}"
+                                            title="{{ $t->status === 'Draft' ? 'Editable — save & re-submit when done' : '' }}">
                                             {{ $t->status }}
+                                            @if($t->status === 'Draft')<i class="bi bi-pencil-square ms-1" style="font-size:0.75rem"></i>@endif
                                         </span>
                                     </td>
                                     <td>
@@ -136,10 +138,11 @@
                                                 </div>
                                             @endif
                                         @elseif(auth()->user()->isCenterCoordinator() && ($t->status === 'Submitted' || $t->status === 'Approved'))
-                                            <form action="{{ route('timetables.request-edit', $t->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Request permission to edit this session from the District Admin?')">
+                                            <form action="{{ route('timetables.request-edit', $t->id) }}" method="POST" class="d-inline" id="requestEditForm{{ $t->id }}">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Request Edit Permission">
-                                                    <i class="bi bi-unlock"></i>
+                                                <button type="button" class="btn btn-sm btn-outline-warning" title="Request Edit Permission"
+                                                    onclick="confirmRequestEdit({{ $t->id }})">
+                                                    <i class="bi bi-unlock"></i> Request Edit
                                                 </button>
                                             </form>
                                         @endif
@@ -326,6 +329,23 @@
         });
         calendar.render();
     });
+
+    function confirmRequestEdit(id) {
+        Swal.fire({
+            title: 'Request Edit Permission?',
+            html: 'This will send a request to the <strong>District Admin</strong> to unlock this session for editing.<br><br>You will be notified once approved.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#1a3a6b',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, Send Request',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('requestEditForm' + id).submit();
+            }
+        });
+    }
 </script>
 @if($errors->any() && old('mode'))
 <script>

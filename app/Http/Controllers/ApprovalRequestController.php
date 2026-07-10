@@ -23,7 +23,11 @@ class ApprovalRequestController extends Controller
         $approval->update(['status' => 'Approved']);
 
         if ($approval->type === 'timetable') {
+            // Initial submission approved → mark session as Approved
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Approved']);
+        } elseif ($approval->type === 'timetable_edit') {
+            // Edit request approved → revert session to Draft so coordinator can edit
+            Timetable::where('id', $approval->reference_id)->update(['status' => 'Draft']);
         }
 
         return back()->with('success', 'Request approved successfully.');

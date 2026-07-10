@@ -28,18 +28,25 @@
                                 <td>#{{ $request->id }}</td>
                                 <td>
                                     @if($request->type === 'timetable')
-                                        <span class="badge bg-info text-dark">Timetable</span>
+                                        <span class="badge bg-info text-dark">Timetable Submission</span>
+                                    @elseif($request->type === 'timetable_edit')
+                                        <span class="badge" style="background:#f7941d">Timetable Edit Request</span>
+                                    @elseif($request->type === 'participant_edit')
+                                        <span class="badge bg-purple text-white" style="background:#6f42c1">Participant Edit</span>
                                     @else
                                         <span class="badge bg-secondary">{{ ucfirst(str_replace('_', ' ', $request->type)) }}</span>
                                     @endif
                                 </td>
                                 <td>{{ $request->center->center_name ?? 'Unknown Center' }}</td>
                                 <td>
-                                    @if($request->type === 'timetable' && $request->timetable)
+                                    @if(in_array($request->type, ['timetable', 'timetable_edit']) && $request->timetable)
                                         <div class="small">
-                                            <strong>Batch:</strong> {{ $request->timetable->batch->course->course_name ?? 'N/A' }} - {{ $request->timetable->batch->batch_name ?? 'N/A' }}<br>
+                                            @if($request->type === 'timetable_edit')
+                                                <p class="mb-1 text-warning fw-semibold"><i class="bi bi-pencil-square me-1"></i>Coordinator is requesting to edit this session.</p>
+                                            @endif
+                                            <strong>Batch:</strong> {{ $request->timetable->batch->course->course_name ?? 'N/A' }} — {{ $request->timetable->batch->batch_name ?? 'N/A' }}<br>
                                             <strong>Topic:</strong> {{ $request->timetable->topic_details }}<br>
-                                            <strong>Date:</strong> {{ \Carbon\Carbon::parse($request->timetable->date)->format('d M Y') }} ({{ date('h:i A', strtotime($request->timetable->start_time)) }} - {{ date('h:i A', strtotime($request->timetable->end_time)) }})
+                                            <strong>Date:</strong> {{ \Carbon\Carbon::parse($request->timetable->date)->format('d M Y') }} ({{ date('h:i A', strtotime($request->timetable->start_time)) }} – {{ date('h:i A', strtotime($request->timetable->end_time)) }})
                                         </div>
                                     @elseif($request->type === 'participant_edit' && $request->participant)
                                         <div class="small">

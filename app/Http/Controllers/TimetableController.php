@@ -186,10 +186,10 @@ class TimetableController extends Controller
         }
         
         \App\Models\ApprovalRequest::create([
-            'center_id' => $timetable->center_id,
-            'type' => 'timetable',
+            'center_id'    => $timetable->center_id,
+            'type'         => 'timetable_edit',   // distinct from initial submission
             'reference_id' => $timetable->id,
-            'status' => 'Pending'
+            'status'       => 'Pending'
         ]);
         
         return back()->with('success', 'Edit request sent to District Admin.');
@@ -197,9 +197,27 @@ class TimetableController extends Controller
 
     public function approve(Request $request, Timetable $timetable)
     {
-        $timetable->update(['status' => 'Approved']);
-        // TODO: Notify Coordinator
-        return redirect()->back()->with('success', 'Timetable approved.');
+        // Find the matching pending approval to determine the intent
+        $approval = \App\Models\ApprovalRequest::where('reference_id', $timetable->id)
+            ->whereIn('type', ['timetable', 'timetable_edit'])
+            ->where('status', 'Pending')
+            ->latest()
+            ->first();
+
+        if ($approval && $approval->type === 'timetable_edit') {
+            // Edit request approved → unlock the session back to Draft
+            $timetable->update(['status' => 'Draft']);
+        } else {
+            // Initial submission approved → mark as Approved
+            $timetable->update(['status' => 'Approved']);
+        }
+
+        // Mark the approval request itself as approved
+        if ($approval) {
+            $approval->update(['status' => 'Approved']);
+        }
+
+        return redirect()->back()->with('success', 'Request approved.');
     }
 
     public function reject(Request $request, Timetable $timetable)
