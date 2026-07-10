@@ -113,46 +113,54 @@ Route::middleware(['auth'])->group(function () {
             })->name('read-all');
         });
 
-        // Timetables (Phase 2)
-        Route::prefix('timetables')->name('timetables.')->group(function () {
-            Route::get('/', [TimetableController::class, 'index'])->name('index');
-            Route::post('/', [TimetableController::class, 'store'])->name('store');
-            Route::get('/export-template', [TimetableController::class, 'exportTemplate'])->name('export-template');
-            Route::post('/import', [TimetableController::class, 'import'])->name('import');
-            Route::put('/{timetable}', [TimetableController::class, 'update'])->name('update');
-            Route::delete('/{timetable}', [TimetableController::class, 'destroy'])->name('destroy');
-            
-            // Submission and Approval Workflow
-            Route::post('/{timetable}/submit', [TimetableController::class, 'submit'])->name('submit');
-            Route::post('/{timetable}/request-edit', [TimetableController::class, 'requestEdit'])->name('request-edit');
-            Route::post('/{timetable}/approve', [TimetableController::class, 'approve'])->name('approve')->middleware('role:district_admin');
-            Route::post('/{timetable}/reject', [TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
+        // Timetables (Phase 2 Stage 1)
+        Route::middleware(['demo.stage:1,2'])->group(function () {
+            Route::prefix('timetables')->name('timetables.')->group(function () {
+                Route::get('/', [TimetableController::class, 'index'])->name('index');
+                Route::post('/', [TimetableController::class, 'store'])->name('store');
+                Route::get('/export-template', [TimetableController::class, 'exportTemplate'])->name('export-template');
+                Route::post('/import', [TimetableController::class, 'import'])->name('import');
+                Route::put('/{timetable}', [TimetableController::class, 'update'])->name('update');
+                Route::delete('/{timetable}', [TimetableController::class, 'destroy'])->name('destroy');
+                
+                // Submission and Approval Workflow
+                Route::post('/{timetable}/submit', [TimetableController::class, 'submit'])->name('submit');
+                Route::post('/{timetable}/request-edit', [TimetableController::class, 'requestEdit'])->name('request-edit');
+                Route::post('/{timetable}/approve', [TimetableController::class, 'approve'])->name('approve')->middleware('role:district_admin');
+                Route::post('/{timetable}/reject', [TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
+            });
         });
 
-        // Participants (Phase 2)
-        Route::prefix('participants')->name('participants.')->group(function () {
-            Route::get('/', [ParticipantController::class, 'index'])->name('index');
-            Route::get('/create', [ParticipantController::class, 'create'])->name('create');
-            Route::post('/', [ParticipantController::class, 'store'])->name('store');
-            Route::get('/{participant}', [ParticipantController::class, 'show'])->name('show');
-            Route::get('/{participant}/edit', [ParticipantController::class, 'edit'])->name('edit');
-            Route::put('/{participant}', [ParticipantController::class, 'update'])->name('update');
-            Route::post('/{participant}/submit', [ParticipantController::class, 'submit'])->name('submit');
-            Route::post('/{participant}/request-edit', [ParticipantController::class, 'requestEdit'])->name('request-edit');
+        // Participants (Phase 2 Stage 2)
+        Route::middleware(['demo.stage:2,2'])->group(function () {
+            Route::prefix('participants')->name('participants.')->group(function () {
+                Route::get('/', [ParticipantController::class, 'index'])->name('index');
+                Route::get('/create', [ParticipantController::class, 'create'])->name('create');
+                Route::post('/', [ParticipantController::class, 'store'])->name('store');
+                Route::get('/{participant}', [ParticipantController::class, 'show'])->name('show');
+                Route::get('/{participant}/edit', [ParticipantController::class, 'edit'])->name('edit');
+                Route::put('/{participant}', [ParticipantController::class, 'update'])->name('update');
+                Route::post('/{participant}/submit', [ParticipantController::class, 'submit'])->name('submit');
+                Route::post('/{participant}/request-edit', [ParticipantController::class, 'requestEdit'])->name('request-edit');
+            });
         });
 
-        // Enrollments
-        Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
-        Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
-        Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
+        // Enrollments (Phase 2 Stage 3)
+        Route::middleware(['demo.stage:3,2'])->group(function () {
+            Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
+            Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+            Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
+        });
 
-        // Phase 3: Attendance
-        Route::prefix('attendance')->name('attendance.')->group(function () {
-            Route::get('/', [AttendanceController::class, 'index'])->name('index');
-            Route::get('/select-session', [AttendanceController::class, 'selectSession'])->name('select-session');
-            Route::get('/create/{timetable}', [AttendanceController::class, 'create'])->name('create');
-            Route::post('/', [AttendanceController::class, 'store'])->name('store');
-            Route::get('/{attendance}', [AttendanceController::class, 'show'])->name('show');
+        // Phase 3: Attendance (Phase 3 Stage 1)
+        Route::middleware(['demo.stage:1,3'])->group(function () {
+            Route::prefix('attendance')->name('attendance.')->group(function () {
+                Route::get('/', [AttendanceController::class, 'index'])->name('index');
+                Route::get('/select-session', [AttendanceController::class, 'selectSession'])->name('select-session');
+                Route::get('/create/{timetable}', [AttendanceController::class, 'create'])->name('create');
+                Route::post('/', [AttendanceController::class, 'store'])->name('store');
+                Route::get('/{attendance}', [AttendanceController::class, 'show'])->name('show');
+            });
         });
 
         // -------------------------------------------------------
@@ -181,11 +189,13 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/courses/{course}/deactivate', [CourseController::class, 'deactivate'])->name('courses.deactivate');
             });
 
-            // Approval Requests (Phase 2)
-            Route::prefix('approvals')->name('approvals.')->group(function () {
-                Route::get('/', [App\Http\Controllers\ApprovalRequestController::class, 'index'])->name('index');
-                Route::post('/{approval}/approve', [App\Http\Controllers\ApprovalRequestController::class, 'approve'])->name('approve');
-                Route::post('/{approval}/reject', [App\Http\Controllers\ApprovalRequestController::class, 'reject'])->name('reject');
+            // Approval Requests (Phase 2 Stage 1)
+            Route::middleware(['demo.stage:1,2'])->group(function () {
+                Route::prefix('approvals')->name('approvals.')->group(function () {
+                    Route::get('/', [App\Http\Controllers\ApprovalRequestController::class, 'index'])->name('index');
+                    Route::post('/{approval}/approve', [App\Http\Controllers\ApprovalRequestController::class, 'approve'])->name('approve');
+                    Route::post('/{approval}/reject', [App\Http\Controllers\ApprovalRequestController::class, 'reject'])->name('reject');
+                });
             });
         });
     });
