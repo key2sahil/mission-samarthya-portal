@@ -38,7 +38,7 @@
                 <div class="card-header">
                     <h5 class="mb-0">Sessions</h5>
                 </div>
-                <div class="card-body p-0" style="max-height: 600px; overflow-y: auto;">
+                <div class="card-body p-0 table-responsive" style="max-height: 600px; overflow-y: auto;">
                     <table class="table table-hover mb-0">
                         <thead class="table-light sticky-top">
                             <tr>
