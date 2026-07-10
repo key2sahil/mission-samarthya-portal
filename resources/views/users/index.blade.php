@@ -37,6 +37,12 @@
                 <button type="submit" class="btn btn-sm btn-primary me-1">Filter</button>
                 <a href="{{ route('users.index') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
             </div>
+            
+            @if($users->hasPages())
+                <div class="card-footer bg-white pt-3 pb-0 border-top">
+                    {{ $users->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
         </form>
     </div>
 </div>

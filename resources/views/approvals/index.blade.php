@@ -120,6 +120,12 @@
                     </tbody>
                 </table>
             </div>
+            
+            @if($requests->hasPages())
+                <div class="card-footer bg-white pt-3 pb-0 border-top">
+                    {{ $requests->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
         </div>
     </div>
 </div>

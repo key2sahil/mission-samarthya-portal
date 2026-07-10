@@ -76,6 +76,12 @@
                     </tbody>
                 </table>
             </div>
+            
+            @if($attendances->hasPages())
+                <div class="card-footer bg-white pt-3 pb-0 border-top">
+                    {{ $attendances->links('pagination::bootstrap-5') }}
+                </div>
+            @endif
         </div>
     </div>
 </div>

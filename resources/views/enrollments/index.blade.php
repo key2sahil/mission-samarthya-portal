@@ -97,6 +97,12 @@
                                 </tbody>
                             </table>
                         </div>
+                        
+                        @if(isset($enrollments) && $enrollments instanceof \Illuminate\Pagination\LengthAwarePaginator && $enrollments->hasPages())
+                            <div class="card-footer bg-white pt-3 pb-0 border-top">
+                                {{ $enrollments->links('pagination::bootstrap-5') }}
+                            </div>
+                        @endif
                     @else
                         <div class="text-center text-muted py-5">
                             <i class="bi bi-person-x fs-1 mb-2 d-block text-black-50"></i>

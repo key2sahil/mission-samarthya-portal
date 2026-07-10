@@ -12,9 +12,9 @@ class ParticipantController extends Controller
     {
         $user = auth()->user();
         if ($user->isCenterCoordinator()) {
-            $participants = Participant::where('center_id', $user->center_id)->latest()->get();
+            $participants = Participant::where('center_id', $user->center_id)->latest()->paginate(15);
         } else {
-            $participants = Participant::with('center')->latest()->get();
+            $participants = Participant::with('center')->latest()->paginate(15);
         }
         
         return view('participants.index', compact('participants'));
