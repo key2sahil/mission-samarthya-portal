@@ -104,17 +104,34 @@ class ParticipantController extends Controller
             return back()->with('error', 'Only drafts can be submitted.');
         }
 
+        // Prevent duplicate initial submission requests (double click)
+        $existingRequest = \App\Models\ApprovalRequest::where('type', 'participant')
+            ->where('reference_id', $participant->id)
+            ->where('status', 'Pending')
+            ->first();
+
+        if ($existingRequest) {
+            return back()->with('error', 'This participant is already pending approval.');
+        }
+
         $participant->update(['registration_status' => 'Submitted']);
+
+        $approval = \App\Models\ApprovalRequest::create([
+            'center_id' => $participant->center_id,
+            'type' => 'participant',
+            'reference_id' => $participant->id,
+            'status' => 'Pending'
+        ]);
 
         \App\Services\NotificationService::notifyDistrictAdmins(
             'New Participant Registered',
             "Center {$participant->center->center_name} has submitted registration for {$participant->name}.",
             'info',
-            'participant',
-            $participant->id
+            'approval',
+            $approval->id
         );
 
-        return back()->with('success', 'Participant profile submitted successfully and is now locked.');
+        return back()->with('success', 'Participant profile submitted successfully and is now pending approval.');
     }
     
     public function requestEdit(Participant $participant)
@@ -123,10 +140,20 @@ class ParticipantController extends Controller
             abort(403);
         }
         
-        if ($participant->registration_status !== 'Submitted') {
-            return back()->with('error', 'Only submitted profiles require edit requests.');
+        if ($participant->registration_status !== 'Submitted' && $participant->registration_status !== 'Approved') {
+            return back()->with('error', 'Only submitted or approved profiles require edit requests.');
         }
         
+        // Prevent duplicate edit requests
+        $existingRequest = \App\Models\ApprovalRequest::where('type', 'participant_edit')
+            ->where('reference_id', $participant->id)
+            ->where('status', 'Pending')
+            ->first();
+
+        if ($existingRequest) {
+            return back()->with('error', 'An edit request for this profile is already pending.');
+        }
+
         $approval = \App\Models\ApprovalRequest::create([
             'center_id' => $participant->center_id,
             'type' => 'participant_edit',
