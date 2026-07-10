@@ -25,6 +25,7 @@ return [
     | 3 = + Batches
     | 4 = + Notifications + Audit Trail (all unlocked)
     */
+    'demo_phase' => env('DEMO_PHASE', 1),
     'demo_stage' => env('DEMO_STAGE', 4),
 
     /*
