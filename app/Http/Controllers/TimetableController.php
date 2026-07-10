@@ -19,19 +19,13 @@ class TimetableController extends Controller
             $center_id = $user->center_id;
             $batches = Batch::where('center_id', $center_id)->get();
             $timetables = Timetable::where('center_id', $center_id)->get();
-            $rejectedRequests = \App\Models\ApprovalRequest::where('center_id', $center_id)
-                ->where('status', 'Rejected')
-                ->latest()
-                ->take(3)
-                ->get();
         } else {
             // Admin logic
             $batches = Batch::all();
             $timetables = Timetable::all();
-            $rejectedRequests = collect(); // empty collection for admin
         }
 
-        return view('timetables.index', compact('batches', 'timetables', 'rejectedRequests'));
+        return view('timetables.index', compact('batches', 'timetables'));
     }
 
     public function store(Request $request)

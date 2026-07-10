@@ -23,12 +23,14 @@ class ApprovalRequestController extends Controller
         $approval->update(['status' => 'Approved']);
 
         if ($approval->type === 'timetable') {
-            // Initial submission approved → mark session as Approved
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Approved']);
+            $msg = 'Your timetable submission has been approved.';
         } elseif ($approval->type === 'timetable_edit') {
-            // Edit request approved → revert session to Draft so coordinator can edit
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Draft']);
+            $msg = 'Your request to edit the timetable has been approved. The session is now back in Draft status.';
         }
+
+        $this->notifyCenterAdmin($approval->center_id, 'Request Approved', $msg ?? 'Your request has been approved.', 'success', 'approval', $approval->id);
 
         return back()->with('success', 'Request approved successfully.');
     }
@@ -50,6 +52,25 @@ class ApprovalRequestController extends Controller
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Rejected']);
         }
 
+        $msg = "Your request was rejected. Reason: " . $request->remarks;
+        $this->notifyCenterAdmin($approval->center_id, 'Request Rejected', $msg, 'danger', 'approval', $approval->id);
+
         return back()->with('success', 'Request rejected.');
+    }
+
+    private function notifyCenterAdmin($center_id, $title, $message, $type, $module, $record_id = null)
+    {
+        $coordinator = \App\Models\User::where('center_id', $center_id)->where('role', 'center_coordinator')->where('status', 'active')->first();
+        if ($coordinator) {
+            \App\Models\Notification::create([
+                'user_id' => $coordinator->id,
+                'title' => $title,
+                'message' => $message,
+                'type' => $type,
+                'module' => $module,
+                'record_id' => $record_id,
+                'is_read' => false
+            ]);
+        }
     }
 }

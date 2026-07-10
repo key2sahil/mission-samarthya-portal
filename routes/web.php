@@ -74,6 +74,28 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
         });
 
+        // Notifications API (Polling)
+        Route::prefix('api/notifications')->name('notifications.api.')->group(function () {
+            Route::get('/unread', function () {
+                $notifications = \App\Models\Notification::where('user_id', auth()->id())
+                    ->where('is_read', false)
+                    ->latest()
+                    ->get();
+                return response()->json(['count' => $notifications->count(), 'notifications' => $notifications]);
+            })->name('unread');
+            
+            Route::post('/{notification}/read', function (\App\Models\Notification $notification) {
+                if ($notification->user_id !== auth()->id()) abort(403);
+                $notification->markAsRead();
+                return response()->json(['success' => true]);
+            })->name('read');
+            
+            Route::post('/read-all', function () {
+                \App\Models\Notification::where('user_id', auth()->id())->update(['is_read' => true, 'read_at' => now()]);
+                return response()->json(['success' => true]);
+            })->name('read-all');
+        });
+
         // Timetables (Phase 2)
         Route::prefix('timetables')->name('timetables.')->group(function () {
             Route::get('/', [App\Http\Controllers\TimetableController::class, 'index'])->name('index');

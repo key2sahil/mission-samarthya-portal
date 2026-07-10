@@ -469,6 +469,77 @@
             document.getElementById('sidebar').classList.remove('open');
             document.getElementById('sidebarOverlay').classList.remove('open');
         }
+
+        // --- Live Notifications Polling ---
+        let lastUnreadCount = {{ \App\Services\NotificationService::unreadCount(auth()->id()) ?? 0 }};
+        
+        function playNotificationBell() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Main tone
+                const osc = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime); // A5
+                osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5); // Slide down
+                
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.5);
+            } catch (e) {
+                console.log("Audio API not supported");
+            }
+        }
+
+        function pollNotifications() {
+            fetch('{{ route("notifications.api.unread") }}', {
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.count > lastUnreadCount) {
+                    // New notification arrived!
+                    playNotificationBell();
+                    
+                    // Show a toast
+                    if (data.notifications && data.notifications.length > 0) {
+                        const latest = data.notifications[0];
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: latest.type === 'danger' ? 'error' : 'success',
+                            title: latest.title,
+                            text: latest.message,
+                            showConfirmButton: false,
+                            timer: 5000,
+                            timerProgressBar: true
+                        });
+                    }
+                }
+                
+                lastUnreadCount = data.count;
+                
+                // Update badges
+                document.querySelectorAll('.notif-badge, .nav-badge').forEach(badge => {
+                    if (data.count > 0) {
+                        badge.textContent = data.count;
+                        badge.style.display = 'inline-flex';
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                });
+            })
+            .catch(err => console.error(err));
+        }
+
+        // Poll every 15 seconds
+        setInterval(pollNotifications, 15000);
     </script>
     @stack('scripts')
 </body>
