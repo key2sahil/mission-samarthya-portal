@@ -144,4 +144,84 @@ class ParticipantController extends Controller
         
         return back()->with('success', 'Edit request sent to District Admin.');
     }
+
+    public function edit(Participant $participant)
+    {
+        if (!auth()->user()->isCenterCoordinator() || $participant->center_id !== auth()->user()->center_id) {
+            abort(403);
+        }
+
+        if ($participant->registration_status !== 'Draft' && $participant->registration_status !== 'Rejected') {
+            return back()->with('error', 'Only draft or rejected profiles can be edited.');
+        }
+
+        return view('participants.edit', compact('participant'));
+    }
+
+    public function update(Request $request, Participant $participant)
+    {
+        if (!auth()->user()->isCenterCoordinator() || $participant->center_id !== auth()->user()->center_id) {
+            abort(403);
+        }
+
+        if ($participant->registration_status !== 'Draft' && $participant->registration_status !== 'Rejected') {
+            return back()->with('error', 'Only draft or rejected profiles can be edited.');
+        }
+
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'gender' => 'required|string',
+            'dob' => 'required|date|before:today',
+            'aadhaar_number' => 'required|digits:12',
+            'mobile_number' => 'required|digits:10',
+            'educational_qualification' => 'required|string',
+            'current_educational_status' => 'required|string',
+            'category' => 'required|string',
+            'address' => 'required|string',
+            'village' => 'required|string',
+            'block' => 'required|string',
+            'district' => 'required|string',
+            'photo_data' => 'nullable|string'
+        ]);
+
+        // Check Unique Aadhaar per center, excluding current participant
+        $exists = Participant::where('center_id', $participant->center_id)
+            ->where('aadhaar_number', $data['aadhaar_number'])
+            ->where('id', '!=', $participant->id)
+            ->exists();
+            
+        if ($exists) {
+            return back()->withErrors(['aadhaar_number' => 'This Aadhaar number is already registered at this center.'])->withInput();
+        }
+
+        if (!empty($data['photo_data'])) {
+            // Process Base64 Image
+            if (preg_match('/^data:image\/(\w+);base64,/', $data['photo_data'], $type)) {
+                $photoData = substr($data['photo_data'], strpos($data['photo_data'], ',') + 1);
+                $type = strtolower($type[1]);
+
+                if (!in_array($type, [ 'jpg', 'jpeg', 'gif', 'png' ])) {
+                    return back()->withErrors(['photo_data' => 'invalid image type'])->withInput();
+                }
+                $photoData = str_replace(' ', '+', $photoData);
+                $photoData = base64_decode($photoData);
+                
+                $fileName = 'participant_' . $participant->center_id . '_' . $data['aadhaar_number'] . '_' . time() . '.' . $type;
+                Storage::disk('public')->put('participants/' . $fileName, $photoData);
+                $data['photo_path'] = 'participants/' . $fileName;
+
+                // Delete old photo if exists
+                if ($participant->photo_path && Storage::disk('public')->exists($participant->photo_path)) {
+                    Storage::disk('public')->delete($participant->photo_path);
+                }
+            } else {
+                return back()->withErrors(['photo_data' => 'Invalid photo capture data.'])->withInput();
+            }
+        }
+        
+        unset($data['photo_data']);
+        $participant->update($data);
+
+        return redirect()->route('participants.index')->with('success', 'Participant profile updated successfully.');
+    }
 }

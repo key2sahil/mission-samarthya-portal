@@ -118,6 +118,8 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/create', [App\Http\Controllers\ParticipantController::class, 'create'])->name('create');
             Route::post('/', [App\Http\Controllers\ParticipantController::class, 'store'])->name('store');
             Route::get('/{participant}', [App\Http\Controllers\ParticipantController::class, 'show'])->name('show');
+            Route::get('/{participant}/edit', [App\Http\Controllers\ParticipantController::class, 'edit'])->name('edit');
+            Route::put('/{participant}', [App\Http\Controllers\ParticipantController::class, 'update'])->name('update');
             Route::post('/{participant}/submit', [App\Http\Controllers\ParticipantController::class, 'submit'])->name('submit');
             Route::post('/{participant}/request-edit', [App\Http\Controllers\ParticipantController::class, 'requestEdit'])->name('request-edit');
         });

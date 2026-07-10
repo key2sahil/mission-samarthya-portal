@@ -548,6 +548,27 @@
 
         // Poll every 15 seconds
         setInterval(pollNotifications, 15000);
+
+        function confirmSwal(event, text, element) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Confirm Action',
+                text: text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#002050',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, proceed!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (element.tagName === 'FORM') {
+                        element.submit();
+                    } else {
+                        element.closest('form').submit();
+                    }
+                }
+            });
+        }
     </script>
     @stack('scripts')
 </body>

@@ -63,9 +63,15 @@
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     
+                                    @if(auth()->user()->isCenterCoordinator() && ($p->registration_status === 'Draft' || $p->registration_status === 'Rejected'))
+                                        <a href="{{ route('participants.edit', $p->id) }}" class="btn btn-sm btn-outline-warning" title="Edit Profile">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                    @endif
+                                    
                                     @if(auth()->user()->isCenterCoordinator())
                                         @if($p->registration_status === 'Draft')
-                                            <form action="{{ route('participants.submit', $p->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to lock and submit this profile? You will not be able to edit it later without Admin approval.')">
+                                            <form action="{{ route('participants.submit', $p->id) }}" method="POST" class="d-inline" onsubmit="confirmSwal(event, 'Are you sure you want to lock and submit this profile? You will not be able to edit it later without Admin approval.', this)">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-outline-primary" title="Submit & Lock Profile">
                                                     <i class="bi bi-send"></i>
@@ -73,7 +79,7 @@
                                             </form>
                                         @else
                                             <!-- Request Edit Button -->
-                                            <form action="{{ route('participants.request-edit', $p->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Request permission to edit this profile from the District Admin?')">
+                                            <form action="{{ route('participants.request-edit', $p->id) }}" method="POST" class="d-inline" onsubmit="confirmSwal(event, 'Request permission to edit this profile from the District Admin?', this)">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-outline-warning" title="Request Edit Permission">
                                                     <i class="bi bi-unlock"></i>
@@ -93,7 +99,4 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
-</div>
 @endsection
