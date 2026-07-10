@@ -19,6 +19,18 @@
         @endif
     </div>
 
+    @if(auth()->user()->isCenterCoordinator() && isset($rejectedRequests) && $rejectedRequests->count() > 0)
+        <div class="mb-4">
+            @foreach($rejectedRequests as $req)
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <strong>Request Rejected:</strong> Your {{ $req->type === 'timetable_edit' ? 'request to edit the timetable' : 'timetable submission' }} was rejected by the District Admin on {{ $req->updated_at->format('d M Y') }}.<br>
+                    <strong>Reason given:</strong> {{ $req->remarks ?? 'No specific reason provided.' }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     <div class="row">
         <!-- Calendar View -->
