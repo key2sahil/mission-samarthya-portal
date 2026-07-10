@@ -66,7 +66,7 @@
                                 <a href="{{ route('batches.show', $batch) }}" class="btn btn-sm btn-outline-primary btn-sm-action" title="View"><i class="bi bi-eye"></i></a>
                                 @if($batch->isDraft())
                                     <a href="{{ route('batches.edit', $batch) }}" class="btn btn-sm btn-outline-secondary btn-sm-action" title="Edit"><i class="bi bi-pencil"></i></a>
-                                    <form method="POST" action="{{ route('batches.activate', $batch) }}">
+                                    <form method="POST" action="{{ route('batches.activate', $batch) }}" onsubmit="confirmSwal(event, 'Are you sure you want to activate this batch? You will not be able to enroll or remove participants once it is active.', this)">
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-success btn-sm-action" title="Activate"><i class="bi bi-play-circle"></i></button>
                                     </form>
@@ -74,7 +74,7 @@
                                 @if($batch->isDueForCompletion() && auth()->user()->isCenterCoordinator())
                                     <form method="POST" action="{{ route('batches.complete', $batch) }}">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-outline-primary btn-sm-action" title="Mark Complete" onclick="return confirm('Mark this batch as completed?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary btn-sm-action" title="Mark Complete" onclick="confirmSwal(event, 'Mark this batch as completed?', this)">
                                             <i class="bi bi-check2-all"></i>
                                         </button>
                                     </form>

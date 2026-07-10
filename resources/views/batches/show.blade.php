@@ -10,7 +10,7 @@
     <div class="d-flex gap-2">
         @if($batch->isDraft())
             <a href="{{ route('batches.edit', $batch) }}" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
-            <form method="POST" action="{{ route('batches.activate', $batch) }}">
+            <form method="POST" action="{{ route('batches.activate', $batch) }}" onsubmit="confirmSwal(event, 'Are you sure you want to activate this batch? You will not be able to enroll or remove participants once it is active.', this)">
                 @csrf
                 <button type="submit" class="btn-primary-custom"><i class="bi bi-play-circle"></i> Activate</button>
             </form>
@@ -18,7 +18,7 @@
         @if($batch->isDueForCompletion() && auth()->user()->isCenterCoordinator())
             <form method="POST" action="{{ route('batches.complete', $batch) }}">
                 @csrf
-                <button type="submit" class="btn-primary-custom" onclick="return confirm('Confirm batch completion?')">
+                <button type="submit" class="btn-primary-custom" onclick="confirmSwal(event, 'Confirm batch completion?', this)">
                     <i class="bi bi-check2-all"></i> Mark Completed
                 </button>
             </form>

@@ -98,6 +98,10 @@ class BatchController extends Controller
             return back()->with('error', 'Only draft batches can be activated.');
         }
 
+        if ($batch->enrollments()->count() === 0) {
+            return back()->with('error', 'Cannot activate a batch with zero participants. Please enroll participants first.');
+        }
+
         $this->batchService->activate($batch);
 
         if (auth()->user()->isCenterCoordinator()) {
