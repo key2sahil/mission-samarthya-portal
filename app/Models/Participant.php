@@ -23,4 +23,9 @@ class Participant extends Model
             ->where('status', 'Rejected')
             ->latestOfMany();
     }
+
+    public function enrollments()
+    {
+        return $this->hasMany(Enrollment::class, 'participant_id');
+    }
 }
