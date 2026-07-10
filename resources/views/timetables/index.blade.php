@@ -344,19 +344,4 @@
         });
     }
 </script>
-@if($errors->any() && old('mode'))
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var myModal = new bootstrap.Modal(document.getElementById('addTimetableModal'));
-        myModal.show();
-    });
-</script>
-@elseif($errors->any())
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        var myModal = new bootstrap.Modal(document.getElementById('importTimetableModal'));
-        myModal.show();
-    });
-</script>
-@endif
 @endpush
