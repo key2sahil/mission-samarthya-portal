@@ -118,10 +118,16 @@
                                             <div class="modal-body">
                                                 <p class="small text-muted mb-2">Setting new password for <strong>{{ $user->name }}</strong></p>
                                                 <div class="mb-2">
-                                                    <input type="password" name="new_password" class="form-control form-control-sm" placeholder="New Password" required>
+                                                <div class="input-group input-group-sm mb-2">
+                                                    <input type="password" name="new_password" class="form-control" placeholder="New Password" required>
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                                </div>
                                                 </div>
                                                 <div>
-                                                    <input type="password" name="new_password_confirmation" class="form-control form-control-sm" placeholder="Confirm Password" required>
+                                                <div class="input-group input-group-sm mb-2">
+                                                    <input type="password" name="new_password_confirmation" class="form-control" placeholder="Confirm Password" required>
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                                </div>
                                                 </div>
                                             </div>
                                             <div class="modal-footer">

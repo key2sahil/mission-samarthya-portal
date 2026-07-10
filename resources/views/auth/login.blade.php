@@ -46,6 +46,7 @@
                     class="{{ $errors->has('password') ? 'is-invalid' : '' }}"
                     placeholder="Enter your password"
                     autocomplete="current-password" required>
+                <i class="bi bi-eye toggle-password" onclick="toggleAuthPassword(this)"></i>
             </div>
             @error('password')
                 <span class="invalid-feedback">{{ $message }}</span>
@@ -74,5 +75,18 @@ document.getElementById('loginForm').addEventListener('submit', function() {
     btn.innerHTML = '<i class="bi bi-hourglass-split"></i> Signing in...';
     btn.disabled = true;
 });
+
+function toggleAuthPassword(icon) {
+    const input = document.getElementById('password');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+    }
+}
 </script>
 @endsection

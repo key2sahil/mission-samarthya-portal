@@ -70,12 +70,16 @@
         .form-group { margin-bottom: 1.25rem; }
         label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--text); margin-bottom: 0.5rem; }
         .input-group { position: relative; }
-        .input-group i {
+        .input-group i:not(.toggle-password) {
             position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%);
             color: var(--muted); font-size: 1rem; pointer-events: none;
         }
+        .input-group i.toggle-password {
+            position: absolute; right: 0.9rem; top: 50%; transform: translateY(-50%);
+            color: var(--muted); font-size: 1.1rem; cursor: pointer; z-index: 10;
+        }
         input[type="text"], input[type="password"] {
-            width: 100%; padding: 0.7rem 0.9rem 0.7rem 2.4rem;
+            width: 100%; padding: 0.7rem 2.4rem 0.7rem 2.4rem;
             border: 1.5px solid var(--border); border-radius: 8px;
             font-size: 0.9rem; font-family: inherit; color: var(--text);
             transition: border-color 0.2s, box-shadow 0.2s; outline: none;
