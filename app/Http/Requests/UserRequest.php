@@ -28,7 +28,7 @@ class UserRequest extends FormRequest
                 'email'     => ['nullable', 'email', 'max:255', 'unique:users,email'],
                 'mobile'    => ['nullable', 'string', 'max:15', 'regex:/^[6-9]\d{9}$/'],
                 'role'      => ['required', 'in:district_admin,center_coordinator'],
-                'password'  => ['required', Password::min(8)->letters()->numbers()],
+                'password'  => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
                 // Center is mandatory for coordinators
                 'center_id' => $role === 'center_coordinator'
                     ? ['required', 'exists:centers,id']
