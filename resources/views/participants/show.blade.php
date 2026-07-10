@@ -80,6 +80,52 @@
                 </div>
             </div>
         </div>
+
+        {{-- Academic History (Phase 2) --}}
+        <div class="col-md-12 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-journal-check me-2"></i>Academic History</h5>
+                </div>
+                <div class="card-body p-0">
+                    @if($participant->enrollments && $participant->enrollments->count() > 0)
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Course</th>
+                                        <th>Batch</th>
+                                        <th>Center</th>
+                                        <th>Status</th>
+                                        <th>Enrollment Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($participant->enrollments as $enrollment)
+                                    <tr>
+                                        <td><strong>{{ $enrollment->batch->course->course_name }}</strong></td>
+                                        <td>{{ $enrollment->batch->batch_name }}</td>
+                                        <td>{{ $enrollment->batch->center->center_name }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ $enrollment->status === 'Completed' ? 'success' : ($enrollment->status === 'Ongoing' ? 'primary' : 'info') }}">
+                                                {{ $enrollment->status }}
+                                            </span>
+                                        </td>
+                                        <td>{{ $enrollment->created_at->format('d M Y') }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @else
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+                            No academic history available yet.
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 @endsection

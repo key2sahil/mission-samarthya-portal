@@ -91,6 +91,7 @@ class ParticipantController extends Controller
 
     public function show(Participant $participant)
     {
+        $participant->load('enrollments.batch.course', 'enrollments.batch.center');
         return view('participants.show', compact('participant'));
     }
 
