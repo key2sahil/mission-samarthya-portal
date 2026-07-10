@@ -575,7 +575,6 @@
                         element.closest('form').submit();
                     }
                 }
-                }
             });
         }
 
