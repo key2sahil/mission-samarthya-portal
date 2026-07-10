@@ -33,6 +33,8 @@
                                         <span class="badge" style="background:#f7941d">Timetable Edit Request</span>
                                     @elseif($request->type === 'participant_edit')
                                         <span class="badge bg-purple text-white" style="background:#6f42c1">Participant Edit</span>
+                                    @elseif($request->type === 'participant')
+                                        <span class="badge bg-secondary text-white">Participant Submission</span>
                                     @else
                                         <span class="badge bg-secondary">{{ ucfirst(str_replace('_', ' ', $request->type)) }}</span>
                                     @endif
@@ -48,8 +50,11 @@
                                             <strong>Topic:</strong> {{ $request->timetable->topic_details }}<br>
                                             <strong>Date:</strong> {{ \Carbon\Carbon::parse($request->timetable->date)->format('d M Y') }} ({{ date('h:i A', strtotime($request->timetable->start_time)) }} – {{ date('h:i A', strtotime($request->timetable->end_time)) }})
                                         </div>
-                                    @elseif($request->type === 'participant_edit' && $request->participant)
+                                    @elseif(in_array($request->type, ['participant', 'participant_edit']) && $request->participant)
                                         <div class="small">
+                                            @if($request->type === 'participant_edit')
+                                                <p class="mb-1 text-warning fw-semibold"><i class="bi bi-pencil-square me-1"></i>Coordinator is requesting to edit this profile.</p>
+                                            @endif
                                             <strong>Participant:</strong> {{ $request->participant->name }}<br>
                                             <strong>Aadhaar:</strong> XXXX-XXXX-{{ substr($request->participant->aadhaar_number, -4) }}<br>
                                             <a href="{{ route('participants.show', $request->participant->id) }}" target="_blank" class="text-decoration-none text-primary">View Profile <i class="bi bi-box-arrow-up-right"></i></a>
