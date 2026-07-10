@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApprovalRequestController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\BatchController;
@@ -7,7 +8,10 @@ use App\Http\Controllers\CenterController;
 use App\Http\Controllers\CoordinatorProfileController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ParticipantController;
+use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -98,31 +102,36 @@ Route::middleware(['auth'])->group(function () {
 
         // Timetables (Phase 2)
         Route::prefix('timetables')->name('timetables.')->group(function () {
-            Route::get('/', [App\Http\Controllers\TimetableController::class, 'index'])->name('index');
-            Route::post('/', [App\Http\Controllers\TimetableController::class, 'store'])->name('store');
-            Route::get('/export-template', [App\Http\Controllers\TimetableController::class, 'exportTemplate'])->name('export-template');
-            Route::post('/import', [App\Http\Controllers\TimetableController::class, 'import'])->name('import');
-            Route::put('/{timetable}', [App\Http\Controllers\TimetableController::class, 'update'])->name('update');
-            Route::delete('/{timetable}', [App\Http\Controllers\TimetableController::class, 'destroy'])->name('destroy');
+            Route::get('/', [TimetableController::class, 'index'])->name('index');
+            Route::post('/', [TimetableController::class, 'store'])->name('store');
+            Route::get('/export-template', [TimetableController::class, 'exportTemplate'])->name('export-template');
+            Route::post('/import', [TimetableController::class, 'import'])->name('import');
+            Route::put('/{timetable}', [TimetableController::class, 'update'])->name('update');
+            Route::delete('/{timetable}', [TimetableController::class, 'destroy'])->name('destroy');
             
             // Submission and Approval Workflow
-            Route::post('/{timetable}/submit', [App\Http\Controllers\TimetableController::class, 'submit'])->name('submit');
-            Route::post('/{timetable}/request-edit', [App\Http\Controllers\TimetableController::class, 'requestEdit'])->name('request-edit');
-            Route::post('/{timetable}/approve', [App\Http\Controllers\TimetableController::class, 'approve'])->name('approve')->middleware('role:district_admin');
-            Route::post('/{timetable}/reject', [App\Http\Controllers\TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
+            Route::post('/{timetable}/submit', [TimetableController::class, 'submit'])->name('submit');
+            Route::post('/{timetable}/request-edit', [TimetableController::class, 'requestEdit'])->name('request-edit');
+            Route::post('/{timetable}/approve', [TimetableController::class, 'approve'])->name('approve')->middleware('role:district_admin');
+            Route::post('/{timetable}/reject', [TimetableController::class, 'reject'])->name('reject')->middleware('role:district_admin');
         });
 
         // Participants (Phase 2)
         Route::prefix('participants')->name('participants.')->group(function () {
-            Route::get('/', [App\Http\Controllers\ParticipantController::class, 'index'])->name('index');
-            Route::get('/create', [App\Http\Controllers\ParticipantController::class, 'create'])->name('create');
-            Route::post('/', [App\Http\Controllers\ParticipantController::class, 'store'])->name('store');
-            Route::get('/{participant}', [App\Http\Controllers\ParticipantController::class, 'show'])->name('show');
-            Route::get('/{participant}/edit', [App\Http\Controllers\ParticipantController::class, 'edit'])->name('edit');
-            Route::put('/{participant}', [App\Http\Controllers\ParticipantController::class, 'update'])->name('update');
-            Route::post('/{participant}/submit', [App\Http\Controllers\ParticipantController::class, 'submit'])->name('submit');
-            Route::post('/{participant}/request-edit', [App\Http\Controllers\ParticipantController::class, 'requestEdit'])->name('request-edit');
+            Route::get('/', [ParticipantController::class, 'index'])->name('index');
+            Route::get('/create', [ParticipantController::class, 'create'])->name('create');
+            Route::post('/', [ParticipantController::class, 'store'])->name('store');
+            Route::get('/{participant}', [ParticipantController::class, 'show'])->name('show');
+            Route::get('/{participant}/edit', [ParticipantController::class, 'edit'])->name('edit');
+            Route::put('/{participant}', [ParticipantController::class, 'update'])->name('update');
+            Route::post('/{participant}/submit', [ParticipantController::class, 'submit'])->name('submit');
+            Route::post('/{participant}/request-edit', [ParticipantController::class, 'requestEdit'])->name('request-edit');
         });
+
+        // Enrollments
+        Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments.index');
+        Route::post('/enrollments', [EnrollmentController::class, 'store'])->name('enrollments.store');
+        Route::delete('/enrollments/{enrollment}', [EnrollmentController::class, 'destroy'])->name('enrollments.destroy');
 
         // -------------------------------------------------------
         // District Admin Only Routes

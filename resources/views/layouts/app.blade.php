@@ -352,6 +352,14 @@
                 </a>
             </div>
             
+            @if(auth()->user()->isCenterCoordinator())
+            <div class="nav-item">
+                <a href="{{ route('enrollments.index') }}" class="{{ request()->routeIs('enrollments.*') ? 'active' : '' }}">
+                    <i class="bi bi-person-lines-fill"></i> Batch Enrollments
+                </a>
+            </div>
+            @endif
+            
             <div class="nav-item">
                 <a href="{{ route('timetables.index') }}" class="{{ request()->routeIs('timetables.*') ? 'active' : '' }}">
                     <i class="bi bi-calendar-week"></i> Timetables
