@@ -85,8 +85,7 @@
                                     @if($user->status === 'active')
                                         <form method="POST" action="{{ route('users.deactivate', $user) }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate"
-                                                onclick="confirmDeactivate(event, this)">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="return confirm('Deactivate this user?')">
                                                 <i class="bi bi-pause-circle"></i>
                                             </button>
                                         </form>
@@ -114,25 +113,22 @@
                                             <h6 class="modal-title">Reset Password</h6>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                         </div>
-                                        <form method="POST" action="{{ route('users.reset-password', $user) }}"
-                                            id="resetPwdForm{{ $user->id }}"
-                                            onsubmit="return validateResetPassword(event, {{ $user->id }})">
+                                        <form method="POST" action="{{ route('users.reset-password', $user) }}">
                                             @csrf
                                             <div class="modal-body">
                                                 <p class="small text-muted mb-2">Setting new password for <strong>{{ $user->name }}</strong></p>
                                                 <div class="mb-2">
-                                                    <div class="input-group input-group-sm">
-                                                        <input type="password" id="newPwd{{ $user->id }}" name="new_password" class="form-control" placeholder="New Password (min 8 chars)" required>
-                                                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
-                                                    </div>
+                                                <div class="input-group input-group-sm mb-2">
+                                                    <input type="password" name="new_password" class="form-control" placeholder="New Password" required>
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
                                                 </div>
-                                                <div class="mb-1">
-                                                    <div class="input-group input-group-sm">
-                                                        <input type="password" id="newPwdConfirm{{ $user->id }}" name="new_password_confirmation" class="form-control" placeholder="Confirm Password" required>
-                                                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
-                                                    </div>
                                                 </div>
-                                                <div id="pwdError{{ $user->id }}" class="text-danger small mt-1" style="display:none"></div>
+                                                <div>
+                                                <div class="input-group input-group-sm mb-2">
+                                                    <input type="password" name="new_password_confirmation" class="form-control" placeholder="Confirm Password" required>
+                                                    <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                                </div>
+                                                </div>
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
@@ -158,50 +154,3 @@
     @endif
 </div>
 @endsection
-
-@push('scripts')
-<script>
-function validateResetPassword(e, id) {
-    const pwd     = document.getElementById('newPwd' + id).value;
-    const confirm = document.getElementById('newPwdConfirm' + id).value;
-    const errEl   = document.getElementById('pwdError' + id);
-    const ALLOWED_SPECIAL = /[@#!$%&*_\-\.]/;
-    const ALLOWED_CHARS   = /^[a-zA-Z0-9@#!$%&*_\-\.]+$/;
-
-    let msg = '';
-    if (pwd.length < 8)                  msg = 'At least 8 characters required.';
-    else if (pwd.length > 64)            msg = 'Maximum 64 characters allowed.';
-    else if (!/[A-Z]/.test(pwd))         msg = 'Must contain at least 1 uppercase letter (A–Z).';
-    else if (!/[a-z]/.test(pwd))         msg = 'Must contain at least 1 lowercase letter (a–z).';
-    else if (!/[0-9]/.test(pwd))         msg = 'Must contain at least 1 number (0–9).';
-    else if (!ALLOWED_SPECIAL.test(pwd)) msg = 'Must contain at least 1 special character: @ # ! $ % & * _ - .';
-    else if (!ALLOWED_CHARS.test(pwd))   msg = 'Only letters, numbers and @ # ! $ % & * _ - . are allowed.';
-    else if (pwd !== confirm)            msg = 'Passwords do not match. Please re-enter.';
-
-    if (msg) {
-        e.preventDefault();
-        errEl.textContent = msg;
-        errEl.style.display = 'block';
-        return false;
-    }
-    errEl.style.display = 'none';
-    return true;
-}
-
-function confirmDeactivate(e, btn) {
-    e.preventDefault();
-    const form = btn.closest('form');
-    Swal.fire({
-        title: 'Deactivate User?',
-        text: 'The user will lose access to the portal immediately.',
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, Deactivate'
-    }).then((result) => {
-        if (result.isConfirmed) form.submit();
-    });
-}
-</script>
-@endpush

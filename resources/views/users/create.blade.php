@@ -90,7 +90,7 @@
                             <div class="input-group has-validation">
                                 <input type="password" id="passwordInput" name="password"
                                     class="form-control @error('password') is-invalid @enderror"
-                                    placeholder="Min 8 chars, A-Z, a-z, 0-9, special (@#!...)" required>
+                                    placeholder="Min 8 chars, 1 letter, 1 number" required>
                                 <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
                                 @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -169,10 +169,7 @@
     applyRole(roleSelect.value);
 })();
 
-// --- Live password validation (industry-standard rules) ---
-const ALLOWED_SPECIAL = /[@#!$%&*_\-\.]/;
-const ALLOWED_CHARS   = /^[a-zA-Z0-9@#!$%&*_\-\.]+$/;
-
+// --- Live password validation ---
 const pwdInput     = document.getElementById('passwordInput');
 const pwdConfirm   = document.getElementById('passwordConfirmInput');
 const pwdStrength  = document.getElementById('pwdStrengthMsg');
@@ -180,18 +177,15 @@ const confirmError = document.getElementById('confirmPwdError');
 
 function validatePwd() {
     const val = pwdInput.value;
-    let msg = '';
-    if (val.length === 0) { pwdStrength.style.display = 'none'; validateConfirm(); return; }
-    if (val.length < 8)                           msg = 'At least 8 characters required.';
-    else if (val.length > 64)                     msg = 'Maximum 64 characters allowed.';
-    else if (!/[A-Z]/.test(val))                  msg = 'Must contain at least 1 uppercase letter (A–Z).';
-    else if (!/[a-z]/.test(val))                  msg = 'Must contain at least 1 lowercase letter (a–z).';
-    else if (!/[0-9]/.test(val))                  msg = 'Must contain at least 1 number (0–9).';
-    else if (!ALLOWED_SPECIAL.test(val))          msg = 'Must contain at least 1 special character: @ # ! $ % & * _ - .';
-    else if (!ALLOWED_CHARS.test(val))            msg = 'Only letters, numbers and @ # ! $ % & * _ - . are allowed.';
-
-    if (msg) { pwdStrength.textContent = msg; pwdStrength.style.display = 'block'; }
-    else      { pwdStrength.style.display = 'none'; }
+    if (val.length > 0 && val.length < 8) {
+        pwdStrength.textContent = 'Password must be at least 8 characters.';
+        pwdStrength.style.display = 'block';
+    } else if (val.length >= 8 && (!/[a-zA-Z]/.test(val) || !/[0-9]/.test(val))) {
+        pwdStrength.textContent = 'Password must contain at least 1 letter and 1 number.';
+        pwdStrength.style.display = 'block';
+    } else {
+        pwdStrength.style.display = 'none';
+    }
     validateConfirm();
 }
 
@@ -208,14 +202,13 @@ function validateConfirm() {
 pwdInput.addEventListener('input', validatePwd);
 pwdConfirm.addEventListener('input', validateConfirm);
 
+// Block form submit if passwords don't match
 document.getElementById('createUserForm').addEventListener('submit', function(e) {
-    validatePwd();
-    if (pwdInput.value !== pwdConfirm.value || pwdStrength.style.display !== 'none') {
+    if (pwdInput.value !== pwdConfirm.value) {
         e.preventDefault();
-        if (pwdInput.value !== pwdConfirm.value) {
-            pwdConfirm.classList.add('is-invalid');
-            confirmError.style.display = 'block';
-        }
+        pwdConfirm.classList.add('is-invalid');
+        confirmError.style.display = 'block';
+        pwdConfirm.focus();
     }
 });
 </script>

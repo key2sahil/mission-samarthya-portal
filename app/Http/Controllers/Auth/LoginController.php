@@ -85,7 +85,7 @@ class LoginController extends Controller
     {
         $request->validate([
             'current_password' => ['required'],
-            'password'         => ['required', 'confirmed', 'min:8', 'max:64', 'regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#!\$%&\*_\-\.])([a-zA-Z0-9@#!\$%&\*_\-\.]+)$/'],
+            'password'         => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
         ]);
 
         $user = Auth::user();

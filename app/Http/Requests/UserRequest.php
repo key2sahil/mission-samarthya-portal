@@ -28,7 +28,7 @@ class UserRequest extends FormRequest
                 'email'     => ['nullable', 'email', 'max:255', 'unique:users,email'],
                 'mobile'    => ['nullable', 'string', 'max:15', 'regex:/^[6-9]\d{9}$/'],
                 'role'      => ['required', 'in:district_admin,center_coordinator'],
-                'password'  => ['required', 'confirmed', 'min:8', 'max:64', 'regex:/^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[@#!\$%&\*_\-\.])([a-zA-Z0-9@#!\$%&\*_\-\.]+)$/'],
+                'password'  => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
                 // Center is mandatory for coordinators
                 'center_id' => $role === 'center_coordinator'
                     ? ['required', 'exists:centers,id']
@@ -49,9 +49,7 @@ class UserRequest extends FormRequest
         return [
             'mobile.regex'      => 'Mobile number must be a valid 10-digit Indian mobile number.',
             'center_id.exists'  => 'Selected center does not exist.',
-            'password.regex'     => 'Password must be 8–64 characters and contain: uppercase, lowercase, number, and one special character (@ # ! $ % & * _ - .).',
-            'password.confirmed'  => 'The password confirmation does not match.',
-            'username.unique'     => 'This username is already taken.',
+            'username.unique'   => 'This username is already taken.',
         ];
     }
 }
