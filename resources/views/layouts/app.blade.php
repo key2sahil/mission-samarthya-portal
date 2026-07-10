@@ -587,21 +587,33 @@
             if (hasErrors && lastModalId) {
                 const modalEl = document.getElementById(lastModalId);
                 if (modalEl) {
-                    const modal = new bootstrap.Modal(modalEl);
-                    modal.show();
+                    // Slight delay to ensure DOM is fully ready and CSS transitions don't block
+                    setTimeout(() => {
+                        const modal = new bootstrap.Modal(modalEl);
+                        modal.show();
+                    }, 100);
                 }
             }
             
             sessionStorage.removeItem('last_submitted_modal_id');
-            
-            document.querySelectorAll('.modal form').forEach(form => {
-                form.addEventListener('submit', function() {
-                    const modal = this.closest('.modal');
-                    if (modal && modal.id) {
-                        sessionStorage.setItem('last_submitted_modal_id', modal.id);
-                    }
-                });
-            });
+        });
+
+        // Use event delegation to catch ALL form submissions and submit button clicks
+        document.addEventListener('submit', function(e) {
+            const modal = e.target.closest('.modal');
+            if (modal && modal.id) {
+                sessionStorage.setItem('last_submitted_modal_id', modal.id);
+            }
+        });
+
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('button[type="submit"], input[type="submit"]');
+            if (btn) {
+                const modal = btn.closest('.modal');
+                if (modal && modal.id) {
+                    sessionStorage.setItem('last_submitted_modal_id', modal.id);
+                }
+            }
         });
     </script>
     @stack('scripts')
