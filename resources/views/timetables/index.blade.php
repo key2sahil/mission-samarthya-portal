@@ -16,6 +16,9 @@
                     <i class="fas fa-plus"></i> Add Session
                 </button>
             </div>
+        @endif
+    </div>
+
     <div class="row">
         <!-- Calendar View -->
         <div class="col-lg-8 mb-4">
