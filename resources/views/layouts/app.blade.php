@@ -330,6 +330,10 @@
             <div class="nav-item">
                 <a href="{{ route('approvals.index') }}" class="{{ request()->routeIs('approvals.*') ? 'active' : '' }}">
                     <i class="bi bi-ui-checks"></i> Approval Requests
+                    @php $pendingApprovals = \App\Models\ApprovalRequest::where('status', 'Pending')->count(); @endphp
+                    @if($pendingApprovals > 0)
+                        <span class="nav-badge">{{ $pendingApprovals }}</span>
+                    @endif
                 </a>
             </div>
             @endif
