@@ -50,7 +50,7 @@
 </div>
 
 {{-- Phase 3 Stage 4: Compliance Overlay --}}
-@if($demoPhase > 3 || ($demoPhase == 3 && $demoStage >= 4))
+@if(env('DEMO_PHASE', 1) > 3 || (env('DEMO_PHASE', 1) == 3 && env('DEMO_STAGE', 1) >= 4))
 <div class="row g-3 mb-4">
     <div class="col-12">
         <div class="card border-0 bg-light shadow-sm">
