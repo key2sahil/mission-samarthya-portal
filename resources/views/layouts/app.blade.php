@@ -669,6 +669,18 @@
                 });
             }
         });
+
+        // Reset modal forms and clear AJAX errors when any modal is closed
+        document.addEventListener('hidden.bs.modal', function (e) {
+            const modal = e.target;
+            const forms = modal.querySelectorAll('form');
+            forms.forEach(form => {
+                form.reset(); // Restores inputs to their original HTML values
+                form.querySelectorAll('.invalid-feedback.ajax-error').forEach(el => el.remove());
+                form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+                form.querySelectorAll('.alert.ajax-error').forEach(el => el.remove());
+            });
+        });
     </script>
     @stack('scripts')
 </body>
