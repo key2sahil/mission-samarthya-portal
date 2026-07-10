@@ -417,8 +417,23 @@
             </div>
             @endif
 
-            {{-- Audit Trail: Stage 4 --}}
+            {{-- Reports & Audit Trail: Stage 4 --}}
             <div class="nav-section-title">System</div>
+            
+            @if(auth()->user()->isDistrictAdmin())
+            <div class="nav-item">
+                @if(env('DEMO_PHASE', 1) >= 3)
+                    <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Reports
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-file-earmark-spreadsheet"></i> Reports
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i> Phase 3</span>
+                    </a>
+                @endif
+            </div>
+            @endif
             <div class="nav-item">
                 @if($demoPhase > 1 || $demoStage >= 4)
                     <a href="{{ route('audit.index') }}" class="{{ request()->routeIs('audit.*') ? 'active' : '' }}">

@@ -14,6 +14,7 @@ use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,6 +71,17 @@ Route::middleware(['auth'])->group(function () {
         // Audit Trail (Stage 4)
         Route::middleware(['demo.stage:4'])->group(function () {
             Route::get('/audit', [AuditLogController::class, 'index'])->name('audit.index');
+        });
+
+        // Phase 3: Reports
+        Route::middleware('demo.phase:3')->group(function () {
+            Route::prefix('reports')->name('reports.')->group(function () {
+                Route::get('/', [ReportController::class, 'index'])->name('index');
+                Route::get('/attendance', [ReportController::class, 'exportAttendance'])->name('attendance');
+                Route::get('/participants', [ReportController::class, 'exportParticipants'])->name('participants');
+                Route::get('/approvals', [ReportController::class, 'exportApprovals'])->name('approvals');
+                Route::get('/audit', [ReportController::class, 'exportAudit'])->name('audit');
+            });
         });
 
         // Batches (Stage 3 — accessible to both roles)
