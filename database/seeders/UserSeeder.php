@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Center;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -26,6 +27,26 @@ class UserSeeder extends Seeder
             ]
         );
 
-        $this->command->info('✓ Default District Admin created — username: admin, password: Admin@1234');
+        $center = Center::where('center_code', 'BAR001')->first();
+        
+        if ($center) {
+            User::firstOrCreate(
+                ['username' => 'bar001'],
+                [
+                    'name'                 => 'SVGMS Coordinator',
+                    'username'             => 'bar001',
+                    'email'                => 'svgmsadmin@example.com',
+                    'mobile'               => '9999999991',
+                    'password'             => Hash::make('Test@1234'),
+                    'role'                 => 'center_coordinator',
+                    'center_id'            => $center->id,
+                    'status'               => 'active',
+                    'must_change_password' => true,
+                    'profile_completed'    => false,
+                ]
+            );
+        }
+
+        $this->command->info('✓ Default District Admin and Center Coordinator created.');
     }
 }
