@@ -52,6 +52,19 @@ class TimetableController extends Controller
         $data['center_id'] = $user->center_id;
         $data['status'] = 'Draft';
 
+        // Overlap check
+        $overlapping = Timetable::where('center_id', $user->center_id)
+            ->where('date', $data['date'])
+            ->where(function ($query) use ($data) {
+                $query->where('start_time', '<', $data['end_time'])
+                      ->where('end_time', '>', $data['start_time']);
+            })
+            ->exists();
+
+        if ($overlapping) {
+            return back()->with('error', 'The selected time slot overlaps with an existing session at your center. Please choose a different time.')->withInput();
+        }
+
         Timetable::create($data);
 
         return redirect()->back()->with('success', 'Timetable draft added successfully.');
@@ -75,6 +88,20 @@ class TimetableController extends Controller
         $batch = $timetable->batch;
         if ($request->date < $batch->start_date->format('Y-m-d') || $request->date > $batch->end_date->format('Y-m-d')) {
             return back()->withErrors(['date' => "The date must be within the batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')})."])->withInput();
+        }
+
+        // Overlap check
+        $overlapping = Timetable::where('center_id', $timetable->center_id)
+            ->where('date', $data['date'])
+            ->where('id', '!=', $timetable->id)
+            ->where(function ($query) use ($data) {
+                $query->where('start_time', '<', $data['end_time'])
+                      ->where('end_time', '>', $data['start_time']);
+            })
+            ->exists();
+
+        if ($overlapping) {
+            return back()->with('error', 'The selected time slot overlaps with an existing session at your center. Please choose a different time.')->withInput();
         }
 
         $timetable->update($data);
@@ -125,6 +152,9 @@ class TimetableController extends Controller
         
         $count = 0;
 
+        $batch = Batch::findOrFail($batch_id);
+        $skipped = 0;
+
         while (($row = fgetcsv($handle, 1000, ',')) !== false) {
             if ($header) {
                 $header = false;
@@ -132,6 +162,31 @@ class TimetableController extends Controller
             }
 
             if (count($row) < 5 || empty($row[0])) continue;
+            
+            $date = date('Y-m-d', strtotime($row[0]));
+            
+            // Check if date is within batch bounds
+            if ($date < $batch->start_date->format('Y-m-d') || $date > $batch->end_date->format('Y-m-d')) {
+                $skipped++;
+                continue;
+            }
+            
+            // Check for overlap
+            $start_time = date('H:i', strtotime($row[2]));
+            $end_time = date('H:i', strtotime($row[3]));
+            
+            $overlapping = Timetable::where('center_id', $center_id)
+                ->where('date', $date)
+                ->where(function ($query) use ($start_time, $end_time) {
+                    $query->where('start_time', '<', $end_time)
+                          ->where('end_time', '>', $start_time);
+                })
+                ->exists();
+                
+            if ($overlapping) {
+                $skipped++;
+                continue;
+            }
             
             $mode = ucfirst(strtolower($row[4]));
             if (!in_array($mode, ['Offline', 'Online'])) {
@@ -141,10 +196,10 @@ class TimetableController extends Controller
             Timetable::create([
                 'batch_id' => $batch_id,
                 'center_id' => $center_id,
-                'date' => date('Y-m-d', strtotime($row[0])),
+                'date' => $date,
                 'topic_details' => $row[1],
-                'start_time' => $row[2],
-                'end_time' => $row[3],
+                'start_time' => $start_time,
+                'end_time' => $end_time,
                 'mode' => $mode,
                 'meeting_link' => $row[5] ?? null,
                 'status' => 'Draft'
@@ -154,7 +209,12 @@ class TimetableController extends Controller
         }
         fclose($handle);
 
-        return redirect()->back()->with('success', "Successfully imported $count sessions.");
+        $message = "Successfully imported $count sessions.";
+        if ($skipped > 0) {
+            $message .= " Skipped $skipped sessions due to overlap or invalid dates.";
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 
     public function submit(Timetable $timetable)
