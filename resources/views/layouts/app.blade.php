@@ -575,8 +575,34 @@
                         element.closest('form').submit();
                     }
                 }
+                }
             });
         }
+
+        // Generic logic to re-open a modal if a form inside it failed validation/backend checks
+        document.addEventListener('DOMContentLoaded', function() {
+            const hasErrors = document.querySelector('.alert-danger, .invalid-feedback, .is-invalid') !== null;
+            const lastModalId = sessionStorage.getItem('last_submitted_modal_id');
+            
+            if (hasErrors && lastModalId) {
+                const modalEl = document.getElementById(lastModalId);
+                if (modalEl) {
+                    const modal = new bootstrap.Modal(modalEl);
+                    modal.show();
+                }
+            }
+            
+            sessionStorage.removeItem('last_submitted_modal_id');
+            
+            document.querySelectorAll('.modal form').forEach(form => {
+                form.addEventListener('submit', function() {
+                    const modal = this.closest('.modal');
+                    if (modal && modal.id) {
+                        sessionStorage.setItem('last_submitted_modal_id', modal.id);
+                    }
+                });
+            });
+        });
     </script>
     @stack('scripts')
 </body>
