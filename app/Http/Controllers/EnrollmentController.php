@@ -38,7 +38,7 @@ class EnrollmentController extends Controller
                 ->get()
                 ->pluck('participant', 'id'); // We need enrollment ID to remove them later, so let's pass enrollments instead of just participants
                 
-            $enrollments = Enrollment::where('batch_id', $selectedBatchId)->with('participant')->paginate(20)->withQueryString();
+            $enrollments = Enrollment::where('batch_id', $selectedBatchId)->with('participant')->paginate(10)->withQueryString();
             
             // Eligible participants: Approved status, not in THIS batch.
             $eligibleParticipants = Participant::where('center_id', $user->center_id)

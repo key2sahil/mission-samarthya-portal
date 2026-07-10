@@ -34,7 +34,7 @@ class UserController extends Controller
             });
         }
 
-        $users = $query->paginate(20)->withQueryString();
+        $users = $query->paginate(10)->withQueryString();
 
         return view('users.index', compact('users'));
     }

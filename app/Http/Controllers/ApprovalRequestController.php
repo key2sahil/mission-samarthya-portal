@@ -10,7 +10,7 @@ class ApprovalRequestController extends Controller
 {
     public function index()
     {
-        $requests = ApprovalRequest::with(['center', 'timetable.batch.course', 'participant'])->latest()->paginate(15);
+        $requests = ApprovalRequest::with(['center', 'timetable.batch.course', 'participant'])->latest()->paginate(10);
         return view('approvals.index', compact('requests'));
     }
 

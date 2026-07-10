@@ -28,7 +28,7 @@ class AttendanceController extends Controller
             $query->where('attendance_date', $request->date);
         }
 
-        $attendances = $query->orderBy('attendance_date', 'desc')->paginate(15)->withQueryString();
+        $attendances = $query->orderBy('attendance_date', 'desc')->paginate(10)->withQueryString();
 
         return view('attendance.index', compact('attendances'));
     }
