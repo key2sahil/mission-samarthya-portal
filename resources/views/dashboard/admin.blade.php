@@ -49,6 +49,46 @@
     </div>
 </div>
 
+{{-- Phase 2 Stats Row --}}
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon purple"><i class="bi bi-person-badge"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['total_participants'] }}</h3>
+                <p>Total Participants<br><small>{{ $stats['draft_participants'] }} in Draft</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon teal"><i class="bi bi-person-check"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['active_enrollments'] }}</h3>
+                <p>Active Enrollments<br><small>Across all batches</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon orange"><i class="bi bi-calendar-event"></i></div>
+            <div class="stat-info">
+                <h3>{{ count($upcomingBatches) }}</h3>
+                <p>Upcoming Batches<br><small>Starting soon</small></p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="bi bi-clipboard-check"></i></div>
+            <div class="stat-info">
+                <h3>{{ $stats['pending_approvals'] }}</h3>
+                <p>Pending Approvals<br><small>Require your review</small></p>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="row g-3">
     {{-- Batches Due for Completion --}}
     <div class="col-lg-7">
@@ -71,6 +111,34 @@
                                     <td>{{ $batch->center?->center_name ?? '-' }}</td>
                                     <td>{{ $batch->course?->course_name ?? '-' }}</td>
                                     <td><span class="text-danger">{{ $batch->end_date?->format('d M Y') }}</span></td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+        </div>
+        {{-- Upcoming Batches (Phase 2) --}}
+        <div class="card mt-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h6 class="mb-0 fw-600"><i class="bi bi-calendar-event me-2 text-info"></i>Upcoming Batches</h6>
+                <a href="{{ route('batches.index', ['status' => 'active']) }}" class="btn btn-sm btn-outline-secondary">View All</a>
+            </div>
+            <div class="card-body p-0">
+                @if($upcomingBatches->isEmpty())
+                    <div class="text-center py-4 text-muted"><i class="bi bi-calendar-x fs-2 d-block mb-2 text-secondary"></i>No upcoming batches</div>
+                @else
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead><tr><th>Batch</th><th>Center</th><th>Course</th><th>Start Date</th></tr></thead>
+                            <tbody>
+                                @foreach($upcomingBatches as $batch)
+                                <tr>
+                                    <td><a href="{{ route('batches.show', $batch) }}" class="text-primary fw-500">{{ $batch->batch_name }}</a></td>
+                                    <td>{{ $batch->center?->center_name ?? '-' }}</td>
+                                    <td>{{ $batch->course?->course_name ?? '-' }}</td>
+                                    <td><span class="text-success">{{ $batch->start_date?->format('d M Y') }}</span></td>
                                 </tr>
                                 @endforeach
                             </tbody>

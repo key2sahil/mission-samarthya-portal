@@ -34,6 +34,9 @@ class DashboardController extends Controller
             'active_batches'        => Batch::where('is_deleted', 0)->where('status', 'active')->count(),
             'batches_due'           => Batch::where('is_deleted', 0)->where('status', 'due_for_completion')->count(),
             'pending_approvals'     => ApprovalRequest::where('status', 'Pending')->count(),
+            'total_participants'    => \App\Models\Participant::where('is_deleted', 0)->count(),
+            'draft_participants'    => \App\Models\Participant::where('is_deleted', 0)->where('registration_status', 'Draft')->count(),
+            'active_enrollments'    => \App\Models\Enrollment::where('status', 'Active')->count(),
         ];
 
         $recentNotifications = Notification::where('user_id', auth()->id())
@@ -49,7 +52,14 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('dashboard.admin', compact('stats', 'recentNotifications', 'batchesDue'));
+        $upcomingBatches = Batch::with(['center', 'course'])
+            ->where('is_deleted', 0)
+            ->where('start_date', '>', now())
+            ->orderBy('start_date', 'asc')
+            ->limit(5)
+            ->get();
+
+        return view('dashboard.admin', compact('stats', 'recentNotifications', 'batchesDue', 'upcomingBatches'));
     }
 
     private function coordinatorDashboard()
@@ -62,6 +72,9 @@ class DashboardController extends Controller
             'batches_due'       => $center ? Batch::where('center_id', $center->id)->where('status', 'due_for_completion')->where('is_deleted', 0)->count() : 0,
             'total_batches'     => $center ? Batch::where('center_id', $center->id)->where('is_deleted', 0)->count() : 0,
             'completed_batches' => $center ? Batch::where('center_id', $center->id)->where('status', 'completed')->where('is_deleted', 0)->count() : 0,
+            'total_participants'=> $center ? \App\Models\Participant::where('center_id', $center->id)->where('is_deleted', 0)->count() : 0,
+            'draft_participants'=> $center ? \App\Models\Participant::where('center_id', $center->id)->where('is_deleted', 0)->where('registration_status', 'Draft')->count() : 0,
+            'active_enrollments'=> $center ? \App\Models\Enrollment::whereHas('participant', function($q) use ($center) { $q->where('center_id', $center->id)->where('is_deleted', 0); })->where('status', 'Active')->count() : 0,
         ];
 
         $recentNotifications = Notification::where('user_id', $user->id)
@@ -78,6 +91,14 @@ class DashboardController extends Controller
             ->limit(5)
             ->get() : collect();
 
-        return view('dashboard.coordinator', compact('stats', 'recentNotifications', 'myBatches', 'center'));
+        $upcomingBatches = $center ? Batch::with('course')
+            ->where('center_id', $center->id)
+            ->where('is_deleted', 0)
+            ->where('start_date', '>', now())
+            ->orderBy('start_date', 'asc')
+            ->limit(5)
+            ->get() : collect();
+
+        return view('dashboard.coordinator', compact('stats', 'recentNotifications', 'myBatches', 'upcomingBatches', 'center'));
     }
 }
