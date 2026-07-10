@@ -7,6 +7,7 @@ use App\Models\Center;
 use App\Models\Course;
 use App\Models\Notification;
 use App\Models\User;
+use App\Models\ApprovalRequest;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -32,7 +33,7 @@ class DashboardController extends Controller
             'total_courses'         => Course::where('is_deleted', 0)->count(),
             'active_batches'        => Batch::where('is_deleted', 0)->where('status', 'active')->count(),
             'batches_due'           => Batch::where('is_deleted', 0)->where('status', 'due_for_completion')->count(),
-            'pending_approvals'     => 0, // Phase 2
+            'pending_approvals'     => ApprovalRequest::where('status', 'Pending')->count(),
         ];
 
         $recentNotifications = Notification::where('user_id', auth()->id())
