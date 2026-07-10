@@ -46,6 +46,23 @@ class NotificationService
     }
 
     /**
+     * Send notification to all active District Admins.
+     */
+    public static function notifyDistrictAdmins(
+        string $title,
+        string $message,
+        string $type = 'info',
+        ?string $module = null,
+        ?int $recordId = null
+    ): void {
+        $adminIds = \App\Models\User::where('role', 'district_admin')
+            ->where('status', 'active')
+            ->pluck('id')
+            ->toArray();
+        static::sendToMany($adminIds, $title, $message, $type, $module, $recordId);
+    }
+
+    /**
      * Get unread count for a user.
      */
     public static function unreadCount(int $userId): int

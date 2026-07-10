@@ -28,6 +28,12 @@ class ApprovalRequestController extends Controller
         } elseif ($approval->type === 'timetable_edit') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Draft']);
             $msg = 'Your request to edit the timetable has been approved. The session is now back in Draft status.';
+        } elseif ($approval->type === 'participant') {
+            \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Approved']);
+            $msg = 'Participant registration has been approved.';
+        } elseif ($approval->type === 'participant_edit') {
+            \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Draft']);
+            $msg = 'Your request to edit the participant profile has been approved. The profile is now back in Draft status.';
         }
 
         $this->notifyCenterAdmin($approval->center_id, 'Request Approved', $msg ?? 'Your request has been approved.', 'success', 'approval', $approval->id);
@@ -50,6 +56,8 @@ class ApprovalRequestController extends Controller
 
         if ($approval->type === 'timetable') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Rejected']);
+        } elseif ($approval->type === 'participant') {
+            \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Rejected']);
         }
 
         $msg = "Your request was rejected. Reason: " . $request->remarks;

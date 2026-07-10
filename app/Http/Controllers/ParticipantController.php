@@ -106,6 +106,14 @@ class ParticipantController extends Controller
 
         $participant->update(['registration_status' => 'Submitted']);
 
+        \App\Services\NotificationService::notifyDistrictAdmins(
+            'New Participant Registered',
+            "Center {$participant->center->center_name} has submitted registration for {$participant->name}.",
+            'info',
+            'participant',
+            $participant->id
+        );
+
         return back()->with('success', 'Participant profile submitted successfully and is now locked.');
     }
     
@@ -119,12 +127,20 @@ class ParticipantController extends Controller
             return back()->with('error', 'Only submitted profiles require edit requests.');
         }
         
-        \App\Models\ApprovalRequest::create([
+        $approval = \App\Models\ApprovalRequest::create([
             'center_id' => $participant->center_id,
             'type' => 'participant_edit',
             'reference_id' => $participant->id,
             'status' => 'Pending'
         ]);
+
+        \App\Services\NotificationService::notifyDistrictAdmins(
+            'Participant Edit Requested',
+            "Center {$participant->center->center_name} has requested permission to edit profile for {$participant->name}.",
+            'warning',
+            'approval',
+            $approval->id
+        );
         
         return back()->with('success', 'Edit request sent to District Admin.');
     }

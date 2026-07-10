@@ -165,13 +165,21 @@ class TimetableController extends Controller
 
         $timetable->update(['status' => 'Submitted']);
         
-        \App\Models\ApprovalRequest::create([
+        $approval = \App\Models\ApprovalRequest::create([
             'center_id' => $timetable->center_id,
             'type' => 'timetable',
             'reference_id' => $timetable->id,
             'status' => 'Pending'
         ]);
         
+        \App\Services\NotificationService::notifyDistrictAdmins(
+            'New Timetable Submitted',
+            "Center {$timetable->center->center_name} has submitted a timetable session for approval.",
+            'info',
+            'approval',
+            $approval->id
+        );
+
         return redirect()->back()->with('success', 'Timetable submitted for approval.');
     }
 
@@ -195,12 +203,20 @@ class TimetableController extends Controller
             return back()->with('error', 'An edit request is already pending for this timetable.');
         }
         
-        \App\Models\ApprovalRequest::create([
+        $approval = \App\Models\ApprovalRequest::create([
             'center_id'    => $timetable->center_id,
             'type'         => 'timetable_edit',   // distinct from initial submission
             'reference_id' => $timetable->id,
             'status'       => 'Pending'
         ]);
+
+        \App\Services\NotificationService::notifyDistrictAdmins(
+            'Timetable Edit Requested',
+            "Center {$timetable->center->center_name} has requested permission to edit a timetable session.",
+            'warning',
+            'approval',
+            $approval->id
+        );
         
         return back()->with('success', 'Edit request sent to District Admin.');
     }

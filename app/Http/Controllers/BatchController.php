@@ -100,6 +100,16 @@ class BatchController extends Controller
 
         $this->batchService->activate($batch);
 
+        if (auth()->user()->isCenterCoordinator()) {
+            \App\Services\NotificationService::notifyDistrictAdmins(
+                'Batch Activated',
+                "Center {$batch->center->center_name} has activated batch {$batch->batch_name}.",
+                'success',
+                'batch',
+                $batch->id
+            );
+        }
+
         return back()->with('success', "Batch '{$batch->batch_name}' has been activated.");
     }
 
@@ -112,6 +122,16 @@ class BatchController extends Controller
         }
 
         $this->batchService->complete($batch);
+
+        if (auth()->user()->isCenterCoordinator()) {
+            \App\Services\NotificationService::notifyDistrictAdmins(
+                'Batch Completed',
+                "Center {$batch->center->center_name} has completed batch {$batch->batch_name}.",
+                'success',
+                'batch',
+                $batch->id
+            );
+        }
 
         return back()->with('success', "Batch '{$batch->batch_name}' has been marked as completed.");
     }
