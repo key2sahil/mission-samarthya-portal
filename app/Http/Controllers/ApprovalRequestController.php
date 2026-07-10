@@ -24,16 +24,20 @@ class ApprovalRequestController extends Controller
 
         if ($approval->type === 'timetable') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Approved']);
-            $msg = 'Your timetable submission has been approved.';
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $msg = "Your timetable submission for {$date} has been approved.";
         } elseif ($approval->type === 'timetable_edit') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Draft']);
-            $msg = 'Your request to edit the timetable has been approved. The session is now back in Draft status.';
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $msg = "Your request to edit the timetable for {$date} has been approved. The session is now back in Draft status.";
         } elseif ($approval->type === 'participant') {
             \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Approved']);
-            $msg = 'Participant registration has been approved.';
+            $name = $approval->participant ? $approval->participant->name : '';
+            $msg = "Participant registration for '{$name}' has been approved.";
         } elseif ($approval->type === 'participant_edit') {
             \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Draft']);
-            $msg = 'Your request to edit the participant profile has been approved. The profile is now back in Draft status.';
+            $name = $approval->participant ? $approval->participant->name : '';
+            $msg = "Your request to edit the participant '{$name}' has been approved. The profile is now back in Draft status.";
         }
 
         $this->notifyCenterAdmin($approval->center_id, 'Request Approved', $msg ?? 'Your request has been approved.', 'success', 'approval', $approval->id);
@@ -56,11 +60,22 @@ class ApprovalRequestController extends Controller
 
         if ($approval->type === 'timetable') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Rejected']);
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $msg = "Your timetable submission for {$date} was rejected. Reason: " . $request->remarks;
+        } elseif ($approval->type === 'timetable_edit') {
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $msg = "Your request to edit the timetable for {$date} was rejected. Reason: " . $request->remarks;
         } elseif ($approval->type === 'participant') {
             \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Rejected']);
+            $name = $approval->participant ? $approval->participant->name : '';
+            $msg = "Your participant registration for '{$name}' was rejected. Reason: " . $request->remarks;
+        } elseif ($approval->type === 'participant_edit') {
+            $name = $approval->participant ? $approval->participant->name : '';
+            $msg = "Your request to edit the participant '{$name}' was rejected. Reason: " . $request->remarks;
+        } else {
+            $msg = "Your request was rejected. Reason: " . $request->remarks;
         }
 
-        $msg = "Your request was rejected. Reason: " . $request->remarks;
         $this->notifyCenterAdmin($approval->center_id, 'Request Rejected', $msg, 'danger', 'approval', $approval->id);
 
         return back()->with('success', 'Request rejected.');
