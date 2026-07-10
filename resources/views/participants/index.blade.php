@@ -70,14 +70,14 @@
                                     @endif
                                     
                                     @if(auth()->user()->isCenterCoordinator())
-                                        @if($p->registration_status === 'Draft')
+                                        @if($p->registration_status === 'Draft' || $p->registration_status === 'Rejected')
                                             <form action="{{ route('participants.submit', $p->id) }}" method="POST" class="d-inline" onsubmit="confirmSwal(event, 'Are you sure you want to lock and submit this profile? You will not be able to edit it later without Admin approval.', this)">
                                                 @csrf
                                                 <button type="submit" class="btn btn-sm btn-outline-primary" title="Submit & Lock Profile">
                                                     <i class="bi bi-send"></i>
                                                 </button>
                                             </form>
-                                        @else
+                                        @elseif($p->registration_status === 'Submitted' || $p->registration_status === 'Approved')
                                             <!-- Request Edit Button -->
                                             <form action="{{ route('participants.request-edit', $p->id) }}" method="POST" class="d-inline" onsubmit="confirmSwal(event, 'Request permission to edit this profile from the District Admin?', this)">
                                                 @csrf

@@ -100,8 +100,8 @@ class ParticipantController extends Controller
             abort(403);
         }
 
-        if ($participant->registration_status !== 'Draft') {
-            return back()->with('error', 'Only drafts can be submitted.');
+        if ($participant->registration_status !== 'Draft' && $participant->registration_status !== 'Rejected') {
+            return back()->with('error', 'Only drafts or rejected profiles can be submitted.');
         }
 
         // Prevent duplicate initial submission requests (double click)
