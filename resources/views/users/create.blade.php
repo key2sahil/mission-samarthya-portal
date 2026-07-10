@@ -87,18 +87,25 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Password <span class="required-star">*</span></label>
-                            <div class="input-group">
-                                <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" 
-                                       placeholder="Min 8 chars, 1 letter, 1 number" required>
+                            <div class="input-group has-validation">
+                                <input type="password" id="passwordInput" name="password"
+                                    class="form-control @error('password') is-invalid @enderror"
+                                    placeholder="Min 8 chars, 1 letter, 1 number" required>
                                 <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                @error('password')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
-                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            <div id="pwdStrengthMsg" class="form-text text-danger" style="display:none"></div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Confirm Password <span class="required-star">*</span></label>
-                            <div class="input-group">
-                                <input type="password" name="password_confirmation" class="form-control" placeholder="Repeat password" required>
+                            <div class="input-group has-validation">
+                                <input type="password" id="passwordConfirmInput" name="password_confirmation"
+                                    class="form-control @error('password') is-invalid @enderror"
+                                    placeholder="Repeat password" required>
                                 <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
+                                <div class="invalid-feedback" id="confirmPwdError">Passwords do not match.</div>
                             </div>
                         </div>
                     </div>
@@ -161,6 +168,49 @@
     // On page load (e.g. after validation failure with old input)
     applyRole(roleSelect.value);
 })();
+
+// --- Live password validation ---
+const pwdInput     = document.getElementById('passwordInput');
+const pwdConfirm   = document.getElementById('passwordConfirmInput');
+const pwdStrength  = document.getElementById('pwdStrengthMsg');
+const confirmError = document.getElementById('confirmPwdError');
+
+function validatePwd() {
+    const val = pwdInput.value;
+    if (val.length > 0 && val.length < 8) {
+        pwdStrength.textContent = 'Password must be at least 8 characters.';
+        pwdStrength.style.display = 'block';
+    } else if (val.length >= 8 && (!/[a-zA-Z]/.test(val) || !/[0-9]/.test(val))) {
+        pwdStrength.textContent = 'Password must contain at least 1 letter and 1 number.';
+        pwdStrength.style.display = 'block';
+    } else {
+        pwdStrength.style.display = 'none';
+    }
+    validateConfirm();
+}
+
+function validateConfirm() {
+    if (pwdConfirm.value.length > 0 && pwdInput.value !== pwdConfirm.value) {
+        pwdConfirm.classList.add('is-invalid');
+        confirmError.style.display = 'block';
+    } else {
+        pwdConfirm.classList.remove('is-invalid');
+        confirmError.style.display = 'none';
+    }
+}
+
+pwdInput.addEventListener('input', validatePwd);
+pwdConfirm.addEventListener('input', validateConfirm);
+
+// Block form submit if passwords don't match
+document.getElementById('createUserForm').addEventListener('submit', function(e) {
+    if (pwdInput.value !== pwdConfirm.value) {
+        e.preventDefault();
+        pwdConfirm.classList.add('is-invalid');
+        confirmError.style.display = 'block';
+        pwdConfirm.focus();
+    }
+});
 </script>
 @endpush
 @endsection
