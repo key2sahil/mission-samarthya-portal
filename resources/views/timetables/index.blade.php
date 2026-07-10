@@ -51,7 +51,8 @@
                             @forelse($timetables as $t)
                                 <tr>
                                     <td>
-                                        <strong>{{ \Carbon\Carbon::parse($t->date)->format('d M') }}</strong><br>
+                                        <strong>{{ \Carbon\Carbon::parse($t->date)->format('d M') }}</strong>
+                                        <span class="text-muted" style="font-size: 0.75rem;">({{ \Carbon\Carbon::parse($t->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($t->end_time)->format('h:i A') }})</span><br>
                                         <small>{{ $t->topic_details }}</small>
                                     </td>
                                     <td>
@@ -76,7 +77,7 @@
                                                         <i class="bi bi-send"></i>
                                                     </button>
                                                 </form>
-                                                <form action="{{ route('timetables.destroy', $t->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Delete this draft?')">
+                                                <form action="{{ route('timetables.destroy', $t->id) }}" method="POST" class="d-inline" onsubmit="confirmSwal(event, 'Delete this draft?', this)">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
