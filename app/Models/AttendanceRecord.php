@@ -18,3 +18,4 @@ class AttendanceRecord extends Model
     {
         return $this->belongsTo(Participant::class);
     }
+}
