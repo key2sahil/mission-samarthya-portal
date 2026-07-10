@@ -51,6 +51,11 @@ class Batch extends Model
         return $this->hasMany(Enrollment::class, 'batch_id');
     }
 
+    public function timetables()
+    {
+        return $this->hasMany(Timetable::class, 'batch_id');
+    }
+
     // -------------------------------------------------------
     // Helpers
     // -------------------------------------------------------
