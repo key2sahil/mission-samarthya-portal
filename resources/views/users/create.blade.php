@@ -87,18 +87,18 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Password <span class="required-star">*</span></label>
-                            <div class="input-group">
+                            <div class="input-group has-validation">
                                 <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
-                                    placeholder="Min 8 chars, letters & numbers" required>
+                                    placeholder="Min 8 chars, mixed case, numbers, symbols" required>
                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
                                     <i class="bi bi-eye"></i>
                                 </button>
+                                @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                             </div>
-                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Confirm Password <span class="required-star">*</span></label>
-                            <div class="input-group">
+                            <div class="input-group has-validation">
                                 <input type="password" name="password_confirmation" class="form-control" placeholder="Repeat password" required>
                                 <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
                                     <i class="bi bi-eye"></i>

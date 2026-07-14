@@ -85,7 +85,7 @@ class LoginController extends Controller
     {
         $request->validate([
             'current_password' => ['required'],
-            'password'         => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+            'password'         => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()->symbols()],
         ]);
 
         $user = Auth::user();
