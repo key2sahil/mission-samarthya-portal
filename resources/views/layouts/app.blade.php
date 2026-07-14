@@ -250,7 +250,7 @@
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-icon"><i class="bi bi-shield-check"></i></div>
+            <div class="brand-icon"><img src="{{ asset('images/logo.png') }}" alt="Logo" style="width: 100%; height: 100%; object-fit: contain;"></div>
             <div class="brand-text">
                 <h6>Mission Samarthya</h6>
                 <span>Management Portal</span>
