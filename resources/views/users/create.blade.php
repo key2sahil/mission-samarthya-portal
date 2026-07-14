@@ -90,7 +90,7 @@
                             <div class="input-group has-validation">
                                 <input type="password" id="passwordInput" name="password"
                                     class="form-control @error('password') is-invalid @enderror"
-                                    placeholder="Min 8 chars, 1 letter, 1 number" required>
+                                    placeholder="Min 8 chars, mixed case, numbers, symbols" required>
                                 <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
                                 @error('password')
                                     <div class="invalid-feedback">{{ $message }}</div>

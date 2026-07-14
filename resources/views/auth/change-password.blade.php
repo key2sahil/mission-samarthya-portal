@@ -26,34 +26,40 @@
 
                     <div class="mb-3">
                         <label class="form-label">Current Password <span class="required-star">*</span></label>
-                    <div class="input-group">
-                        <input type="password" name="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
-                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
-                    </div>
-                        @error('current_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="input-group has-validation">
+                            <input type="password" name="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @error('current_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">New Password <span class="required-star">*</span></label>
-                    <div class="input-group">
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" 
-                               placeholder="Min 8 characters, letters & numbers" required>
-                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
-                    </div>
-                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        <div class="input-group has-validation">
+                            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" 
+                                placeholder="Min 8 chars, mixed case, numbers, symbols" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Confirm New Password <span class="required-star">*</span></label>
-                    <div class="input-group">
-                        <input type="password" name="password_confirmation" class="form-control" required>
-                        <button class="btn btn-outline-secondary" type="button" onclick="toggleAppPassword(this)"><i class="bi bi-eye"></i></button>
-                    </div>
+                        <div class="input-group has-validation">
+                            <input type="password" name="password_confirmation" class="form-control" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="alert alert-info small">
                         <i class="bi bi-info-circle me-1"></i>
-                        Password must be at least 8 characters and contain both letters and numbers.
+                        Password must be at least 8 characters, contain an uppercase letter, a lowercase letter, a number, and a special character.
                     </div>
 
                     <button type="submit" class="btn-primary-custom">
