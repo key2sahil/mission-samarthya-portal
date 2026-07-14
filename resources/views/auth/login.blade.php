@@ -3,7 +3,7 @@
 @section('content')
 <div class="auth-card">
     <div class="auth-logo">
-        <div class="emblem"><i class="bi bi-shield-check"></i></div>
+        <img src="{{ asset('images/logo.png') }}" alt="Mission Samarthya Logo" style="width: 80px; height: 80px; margin-bottom: 1rem; object-fit: contain;">
         <h1>Mission Samarthya</h1>
         <p>Monitoring & Management Portal<br>District Administration, Baran</p>
     </div>
