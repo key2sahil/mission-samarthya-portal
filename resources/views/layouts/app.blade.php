@@ -328,13 +328,20 @@
 
             {{-- Approval Requests (Phase 2) --}}
             <div class="nav-item">
-                <a href="{{ route('approvals.index') }}" class="{{ request()->routeIs('approvals.*') ? 'active' : '' }}">
-                    <i class="bi bi-ui-checks"></i> Approval Requests
-                    @php $pendingApprovals = \App\Models\ApprovalRequest::where('status', 'Pending')->count(); @endphp
-                    @if($pendingApprovals > 0)
-                        <span class="nav-badge">{{ $pendingApprovals }}</span>
-                    @endif
-                </a>
+                @if($demoPhase >= 2)
+                    <a href="{{ route('approvals.index') }}" class="{{ request()->routeIs('approvals.*') ? 'active' : '' }}">
+                        <i class="bi bi-ui-checks"></i> Approval Requests
+                        @php $pendingApprovals = \App\Models\ApprovalRequest::where('status', 'Pending')->count(); @endphp
+                        @if($pendingApprovals > 0)
+                            <span class="nav-badge">{{ $pendingApprovals }}</span>
+                        @endif
+                    </a>
+                @else
+                    <a href="#" class="nav-locked">
+                        <i class="bi bi-ui-checks"></i> Approval Requests
+                        <span class="nav-locked-badge"><i class="bi bi-lock-fill"></i></span>
+                    </a>
+                @endif
             </div>
             @endif
 
@@ -396,7 +403,7 @@
 
             {{-- Attendance: Phase 3 --}}
             <div class="nav-item">
-                @if(env('DEMO_PHASE', 1) >= 3)
+                @if($demoPhase >= 3)
                     <a href="{{ route('attendance.index') }}" class="{{ request()->routeIs('attendance.*') ? 'active' : '' }}">
                         <i class="bi bi-camera-video"></i> Daily Attendance
                     </a>
@@ -422,7 +429,7 @@
             
             @if(auth()->user()->isDistrictAdmin())
             <div class="nav-item">
-                @if(env('DEMO_PHASE', 1) >= 3)
+                @if($demoPhase > 3 || ($demoPhase == 3 && $demoStage >= 3))
                     <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">
                         <i class="bi bi-file-earmark-spreadsheet"></i> Reports
                     </a>
