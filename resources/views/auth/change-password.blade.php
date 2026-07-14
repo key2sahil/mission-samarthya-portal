@@ -26,20 +26,35 @@
 
                     <div class="mb-3">
                         <label class="form-label">Current Password <span class="required-star">*</span></label>
-                        <input type="password" name="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
+                        <div class="input-group">
+                            <input type="password" name="current_password" class="form-control @error('current_password') is-invalid @enderror" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                         @error('current_password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">New Password <span class="required-star">*</span></label>
-                        <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
-                            placeholder="Minimum 8 characters" required>
+                        <div class="input-group">
+                            <input type="password" name="password" class="form-control @error('password') is-invalid @enderror"
+                                placeholder="Minimum 8 characters" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                         @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Confirm New Password <span class="required-star">*</span></label>
-                        <input type="password" name="password_confirmation" class="form-control" required>
+                        <div class="input-group">
+                            <input type="password" name="password_confirmation" class="form-control" required>
+                            <button class="btn btn-outline-secondary" type="button" onclick="togglePassword(this)" tabindex="-1">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="alert alert-info small">

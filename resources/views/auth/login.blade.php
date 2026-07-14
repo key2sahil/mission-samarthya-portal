@@ -26,7 +26,7 @@
         <div class="form-group">
             <label for="username">Username</label>
             <div class="input-group">
-                <i class="bi bi-person"></i>
+                <i class="bi bi-person input-icon"></i>
                 <input type="text" id="username" name="username"
                     value="{{ old('username') }}"
                     class="{{ $errors->has('username') ? 'is-invalid' : '' }}"
@@ -41,11 +41,14 @@
         <div class="form-group">
             <label for="password">Password</label>
             <div class="input-group">
-                <i class="bi bi-lock"></i>
+                <i class="bi bi-lock input-icon"></i>
                 <input type="password" id="password" name="password"
                     class="{{ $errors->has('password') ? 'is-invalid' : '' }}"
                     placeholder="Enter your password"
                     autocomplete="current-password" required>
+                <button type="button" class="password-toggle" onclick="togglePassword(this)" tabindex="-1">
+                    <i class="bi bi-eye"></i>
+                </button>
             </div>
             @error('password')
                 <span class="invalid-feedback">{{ $message }}</span>
