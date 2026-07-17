@@ -259,8 +259,8 @@
 
         <nav class="sidebar-nav">
             @php 
-                $demoPhase = (int) config('app.demo_phase', 1);
-                $demoStage = (int) config('app.demo_stage', 4); 
+                $demoPhase = 99;
+                $demoStage = 99; 
             @endphp
 
             <div class="nav-section-title">Main</div>
