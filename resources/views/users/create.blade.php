@@ -25,6 +25,15 @@
                     </div>
 
                     <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Role <span class="required-star">*</span></label>
+                            <select name="role" id="roleSelect" class="form-select @error('role') is-invalid @enderror" required>
+                                <option value="">Select Role</option>
+                                <option value="district_admin" {{ old('role') === 'district_admin' ? 'selected' : '' }}>District Admin</option>
+                                <option value="center_coordinator" {{ old('role') === 'center_coordinator' ? 'selected' : '' }}>Center Coordinator</option>
+                            </select>
+                            @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                         {{-- Username: shown only for District Admin; auto-derived for coordinator --}}
                         <div class="col-md-6 mb-3" id="usernameGroup" style="{{ old('role') === 'center_coordinator' ? 'display:none' : '' }}">
                             <label class="form-label">Username <span class="required-star">*</span></label>
@@ -41,15 +50,6 @@
                                 {{ old('role') === 'center_coordinator' ? strtolower(old('center_code', '—')) : '—' }}
                             </div>
                             <div class="form-text"><i class="bi bi-info-circle me-1"></i>Auto-set from Center Code. Not editable.</div>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Role <span class="required-star">*</span></label>
-                            <select name="role" id="roleSelect" class="form-select @error('role') is-invalid @enderror" required>
-                                <option value="">Select Role</option>
-                                <option value="district_admin" {{ old('role') === 'district_admin' ? 'selected' : '' }}>District Admin</option>
-                                <option value="center_coordinator" {{ old('role') === 'center_coordinator' ? 'selected' : '' }}>Center Coordinator</option>
-                            </select>
-                            @error('role')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
 
