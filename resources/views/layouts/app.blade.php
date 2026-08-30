@@ -456,18 +456,29 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        function toggleAppPassword(btn) {
-            const input = btn.closest('.input-group').querySelector('input');
-            const icon = btn.querySelector('i');
-            if (input && input.type === 'password') {
-                input.type = 'text';
-                icon.classList.remove('bi-eye');
-                icon.classList.add('bi-eye-slash');
-            } else if (input) {
-                input.type = 'password';
-                icon.classList.remove('bi-eye-slash');
-                icon.classList.add('bi-eye');
+        function togglePassword(btn) {
+            const group = btn.closest('.input-group') || btn.closest('.form-group');
+            if (!group) return;
+            const input = group.querySelector('input');
+            const icon = btn.querySelector('i') || (btn.tagName === 'I' ? btn : null);
+            if (input) {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    if (icon) {
+                        icon.classList.remove('bi-eye');
+                        icon.classList.add('bi-eye-slash');
+                    }
+                } else {
+                    input.type = 'password';
+                    if (icon) {
+                        icon.classList.remove('bi-eye-slash');
+                        icon.classList.add('bi-eye');
+                    }
+                }
             }
+        }
+        function toggleAppPassword(btn) {
+            togglePassword(btn);
         }
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('open');

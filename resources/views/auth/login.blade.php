@@ -88,5 +88,8 @@ function toggleAuthPassword(icon) {
         icon.classList.add('bi-eye');
     }
 }
+function togglePassword(btn) {
+    toggleAuthPassword(btn);
+}
 </script>
 @endsection
