@@ -27,26 +27,6 @@ class UserSeeder extends Seeder
             ]
         );
 
-        $center = Center::where('center_code', 'BAR001')->first();
-        
-        if ($center) {
-            User::firstOrCreate(
-                ['username' => 'bar001'],
-                [
-                    'name'                 => 'SVGMS Coordinator',
-                    'username'             => 'bar001',
-                    'email'                => 'svgmsadmin@example.com',
-                    'mobile'               => '9999999991',
-                    'password'             => Hash::make('Test@1234'),
-                    'role'                 => 'center_coordinator',
-                    'center_id'            => $center->id,
-                    'status'               => 'active',
-                    'must_change_password' => true,
-                    'profile_completed'    => false,
-                ]
-            );
-        }
-
-        $this->command->info('✓ Default District Admin and Center Coordinator created.');
+        $this->command->info('✓ Default District Admin created.');
     }
 }
