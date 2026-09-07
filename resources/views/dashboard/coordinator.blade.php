@@ -37,7 +37,7 @@
         </div>
     </div>
 </div>
-{{-- Phase 2 Stats Row --}}
+{{-- Participant & Enrollment Stats --}}
 <div class="row g-3 mb-4">
     <div class="col-sm-6 col-xl-3">
         <div class="stat-card">
@@ -96,7 +96,7 @@
             </div>
         </div>
 
-        {{-- Upcoming Batches (Phase 2) --}}
+        {{-- Upcoming Batches --}}
         <div class="card mt-4">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <h6 class="mb-0 fw-600"><i class="bi bi-calendar-event me-2 text-info"></i>Upcoming Batches</h6>
