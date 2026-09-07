@@ -71,3 +71,30 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function togglePassword(btn) {
+    if (!btn) return;
+    const container = btn.closest('.input-group') || btn.closest('.form-group') || btn.parentElement;
+    if (!container) return;
+    const input = container.querySelector('input');
+    const icon = btn.tagName === 'I' ? btn : (btn.querySelector('i') || btn);
+    if (!input) return;
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        if (icon && icon.classList) {
+            icon.classList.remove('bi-eye');
+            icon.classList.add('bi-eye-slash');
+        }
+    } else {
+        input.type = 'password';
+        if (icon && icon.classList) {
+            icon.classList.remove('bi-eye-slash');
+            icon.classList.add('bi-eye');
+        }
+    }
+}
+</script>
+@endpush

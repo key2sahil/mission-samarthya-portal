@@ -520,19 +520,42 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
-        function toggleAppPassword(btn) {
-            const input = btn.closest('.input-group').querySelector('input');
-            const icon = btn.querySelector('i');
-            if (input && input.type === 'password') {
+        function togglePassword(btn) {
+            if (!btn) return;
+            const container = btn.closest('.input-group') || btn.closest('.form-group') || btn.parentElement;
+            if (!container) return;
+            const input = container.querySelector('input');
+            const icon = btn.tagName === 'I' ? btn : (btn.querySelector('i') || btn);
+            if (!input) return;
+
+            if (input.type === 'password') {
                 input.type = 'text';
-                icon.classList.remove('bi-eye');
-                icon.classList.add('bi-eye-slash');
-            } else if (input) {
+                if (icon && icon.classList) {
+                    icon.classList.remove('bi-eye');
+                    icon.classList.add('bi-eye-slash');
+                }
+            } else {
                 input.type = 'password';
-                icon.classList.remove('bi-eye-slash');
-                icon.classList.add('bi-eye');
+                if (icon && icon.classList) {
+                    icon.classList.remove('bi-eye-slash');
+                    icon.classList.add('bi-eye');
+                }
             }
         }
+        window.togglePassword = togglePassword;
+        window.toggleAppPassword = togglePassword;
+        window.toggleAuthPassword = togglePassword;
+
+        // Delegated click handler as a safety net for any eye icons in password input groups
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('button, .toggle-password');
+            if (!btn) return;
+            if (btn.getAttribute('onclick')) return; // already handled by inline onclick
+            const icon = btn.tagName === 'I' ? btn : btn.querySelector('i.bi-eye, i.bi-eye-slash');
+            if (icon && btn.closest('.input-group')) {
+                togglePassword(btn);
+            }
+        });
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('open');
             document.getElementById('sidebarOverlay').classList.toggle('open');
