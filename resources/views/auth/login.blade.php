@@ -53,6 +53,29 @@
             @enderror
         </div>
 
+        <div class="form-group">
+            <label for="captcha">Security Code (CAPTCHA)</label>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <div style="border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; background: #f8fafc; height: 46px; display: inline-flex; align-items: center;">
+                    <img id="captchaImage" src="{{ route('captcha.image') }}" alt="Security Captcha" style="height: 46px; width: 160px; display: block; object-fit: cover;">
+                </div>
+                <button type="button" onclick="refreshCaptcha()" title="Refresh Security Code" aria-label="Refresh Security Code"
+                    style="height: 46px; width: 46px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: var(--primary); cursor: pointer; transition: background 0.2s;">
+                    <i class="bi bi-arrow-clockwise" style="font-size: 1.25rem;"></i>
+                </button>
+            </div>
+            <div class="input-group">
+                <i class="bi bi-shield-check"></i>
+                <input type="text" id="captcha" name="captcha"
+                    class="{{ $errors->has('captcha') ? 'is-invalid' : '' }}"
+                    placeholder="Enter security code above"
+                    autocomplete="off" maxlength="6" required>
+            </div>
+            @error('captcha')
+                <span class="invalid-feedback">{{ $message }}</span>
+            @enderror
+        </div>
+
         <div class="check-group">
             <input type="checkbox" id="remember" name="remember">
             <label for="remember">Keep me signed in</label>
@@ -86,6 +109,18 @@ function toggleAuthPassword(icon) {
         input.type = 'password';
         icon.classList.remove('bi-eye-slash');
         icon.classList.add('bi-eye');
+    }
+}
+
+function refreshCaptcha() {
+    const img = document.getElementById('captchaImage');
+    if (img) {
+        img.src = '{{ route('captcha.image') }}?' + Date.now();
+        const input = document.getElementById('captcha');
+        if (input) {
+            input.value = '';
+            input.focus();
+        }
     }
 }
 </script>

@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Services\AuditService;
+use App\Services\CaptchaService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -19,12 +21,30 @@ class LoginController extends Controller
         return view('auth.login');
     }
 
+    /**
+     * Endpoint for rendering the visual Captcha image
+     */
+    public function getCaptchaImage(): Response
+    {
+        return CaptchaService::renderImage();
+    }
+
     public function login(Request $request)
     {
         $request->validate([
             'username' => ['required', 'string'],
             'password' => ['required', 'string'],
+            'captcha'  => ['required', 'string'],
+        ], [
+            'captcha.required' => 'Please enter the security code (CAPTCHA).',
         ]);
+
+        // Validate Captcha code
+        if (! CaptchaService::verify($request->captcha)) {
+            return back()
+                ->withInput(['username' => $request->username, 'remember' => $request->boolean('remember')])
+                ->withErrors(['captcha' => 'Invalid or expired security code. Please try again.']);
+        }
 
         $credentials = [
             'username' => $request->username,
