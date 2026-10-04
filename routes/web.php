@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+    Route::get('/captcha/image', [LoginController::class, 'getCaptchaImage'])->name('captcha.image');
 });
 
 // -------------------------------------------------------
@@ -171,9 +172,9 @@ Route::middleware(['auth'])->group(function () {
 
             // Approval Requests
             Route::prefix('approvals')->name('approvals.')->group(function () {
-                Route::get('/', [App\Http\Controllers\ApprovalRequestController::class, 'index'])->name('index');
-                Route::post('/{approval}/approve', [App\Http\Controllers\ApprovalRequestController::class, 'approve'])->name('approve');
-                Route::post('/{approval}/reject', [App\Http\Controllers\ApprovalRequestController::class, 'reject'])->name('reject');
+                Route::get('/', [ApprovalRequestController::class, 'index'])->name('index');
+                Route::post('/{approval}/approve', [ApprovalRequestController::class, 'approve'])->name('approve');
+                Route::post('/{approval}/reject', [ApprovalRequestController::class, 'reject'])->name('reject');
             });
         });
     });

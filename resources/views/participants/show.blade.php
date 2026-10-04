@@ -81,7 +81,7 @@
             </div>
         </div>
 
-        {{-- Academic History (Phase 2) --}}
+        {{-- Academic History --}}
         <div class="col-md-12 mb-4">
             <div class="card shadow-sm h-100">
                 <div class="card-header bg-light">
