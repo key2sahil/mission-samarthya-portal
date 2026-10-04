@@ -9,6 +9,8 @@ use App\Http\Controllers\CoordinatorProfileController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\TimetableController;
@@ -19,12 +21,40 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes — Mission Samarthya Portal
+| Web Routes — Mission Samarthya Portal & Public Landing
 |--------------------------------------------------------------------------
 */
 
 // -------------------------------------------------------
-// Guest Routes
+// Public Landing Page Routes (District Administration Baran)
+// -------------------------------------------------------
+Route::get('/', [LandingController::class, 'index'])->name('home');
+Route::get('/about', [LandingController::class, 'about'])->name('about');
+Route::get('/how-it-works', [LandingController::class, 'howItWorks'])->name('how-it-works');
+Route::get('/activities', [LandingController::class, 'activities'])->name('activities');
+Route::get('/announcements', [LandingController::class, 'announcements'])->name('announcements');
+Route::get('/contact', [LandingController::class, 'contact'])->name('contact');
+
+// Public Centers
+Route::prefix('centers')->name('landing.centers.')->group(function () {
+    Route::get('/', [LandingController::class, 'centers'])->name('index');
+    Route::get('/{center_code}', [LandingController::class, 'centerDetail'])->name('show');
+});
+
+// Public Courses
+Route::prefix('courses')->name('landing.courses.')->group(function () {
+    Route::get('/', [LandingController::class, 'courses'])->name('index');
+    Route::get('/{course}', [LandingController::class, 'courseDetail'])->name('show');
+});
+
+// Language Switch (public, no auth needed)
+Route::get('/lang/{locale}', [LanguageController::class, 'switch'])
+    ->name('lang.switch')
+    ->where('locale', 'en|hi');
+
+
+// -------------------------------------------------------
+// Guest / Authentication Routes
 // -------------------------------------------------------
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
@@ -32,7 +62,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // -------------------------------------------------------
-// Authenticated Routes
+// Authenticated Portal Routes
 // -------------------------------------------------------
 Route::middleware(['auth'])->group(function () {
 
@@ -55,8 +85,8 @@ Route::middleware(['auth'])->group(function () {
     // All routes below require profile completion for coordinators
     Route::middleware(['profile.complete'])->group(function () {
 
-        // Dashboard
-        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        // Admin Dashboard
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Notifications
         Route::prefix('notifications')->name('notifications.')->group(function () {
@@ -148,9 +178,9 @@ Route::middleware(['auth'])->group(function () {
         });
 
         // -------------------------------------------------------
-        // District Admin Only Routes
+        // District Admin Only Routes (Prefixed with /admin to prevent collisions)
         // -------------------------------------------------------
-        Route::middleware(['role:district_admin'])->group(function () {
+        Route::middleware(['role:district_admin'])->prefix('admin')->group(function () {
 
             // User Management
             Route::resource('users', UserController::class)->except(['destroy']);
@@ -171,16 +201,10 @@ Route::middleware(['auth'])->group(function () {
 
             // Approval Requests
             Route::prefix('approvals')->name('approvals.')->group(function () {
-                Route::get('/', [App\Http\Controllers\ApprovalRequestController::class, 'index'])->name('index');
-                Route::post('/{approval}/approve', [App\Http\Controllers\ApprovalRequestController::class, 'approve'])->name('approve');
-                Route::post('/{approval}/reject', [App\Http\Controllers\ApprovalRequestController::class, 'reject'])->name('reject');
+                Route::get('/', [ApprovalRequestController::class, 'index'])->name('index');
+                Route::post('/{approval}/approve', [ApprovalRequestController::class, 'approve'])->name('approve');
+                Route::post('/{approval}/reject', [ApprovalRequestController::class, 'reject'])->name('reject');
             });
         });
     });
 });
-
-
-// Language Switch (public, no auth needed)
-Route::get('/lang/{locale}', [\App\Http\Controllers\LanguageController::class, 'switch'])
-    ->name('lang.switch')
-    ->where('locale', 'en|hi');
