@@ -7,7 +7,7 @@
                     <h1>
                         {{ app()->getLocale() === 'hi' ? 'मिशन सामर्थ्य' : 'MISSION SAMARTHYA' }}
                     </h1>
-                    <span class="brand-tagline">Ek Pahal Jila Program Baran</span>
+                    <span class="brand-tagline">{{ app()->getLocale() === 'hi' ? 'स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां' : 'स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां' }}</span>
                     <span class="district-sub">{{ app()->getLocale() === 'hi' ? 'जिला प्रशासन, बारां (राजस्थान)' : 'District Administration, Baran, Rajasthan' }}</span>
                 </div>
             </a>

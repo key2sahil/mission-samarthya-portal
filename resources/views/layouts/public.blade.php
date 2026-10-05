@@ -7,13 +7,13 @@
     
     <title>@yield('title', 'Mission Samarthya | District Administration, Baran, Rajasthan')</title>
     <meta name="description" content="Mission Samarthya is an initiative of the District Administration, Baran, Rajasthan, driving transformative development across three pillars: Swastha Bachpan (child health), Samarth Yuva (digital learning & career guidance), and Saksham Sakhi (women SHG entrepreneurship).">
-    <meta name="keywords" content="Mission Samarthya, Baran, Rajasthan, Swastha Bachpan, Samarth Yuva, Saksham Sakhi, District Administration Baran, Samarthya Kendra, Ek Pahal Jila Program Baran">
+    <meta name="keywords" content="Mission Samarthya, Baran, Rajasthan, Swastha Bachpan, Samarth Yuva, Saksham Sakhi, District Administration Baran, Samarthya Kendra, स्वस्थ बचपन, समर्थ युवा, सक्षम सखी, समृद्ध बारां">
     <meta name="author" content="District Administration, Baran, Rajasthan">
     <link rel="canonical" href="{{ url()->current() }}">
 
     <!-- Open Graph Metadata -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Mission Samarthya — Ek Pahal Jila Program Baran">
+    <meta property="og:title" content="Mission Samarthya — स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां">
     <meta property="og:description" content="District Baran Initiative for Child Health, Youth Digital Education and Women-led Livelihoods.">
     <meta property="og:image" content="{{ asset('images/landing/mission_samarthya_banner.jpeg') }}">
     <meta property="og:url" content="{{ url()->current() }}">

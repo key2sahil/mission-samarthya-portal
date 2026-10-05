@@ -7,7 +7,7 @@
                     <img src="{{ asset('images/logo.png') }}" alt="Mission Samarthya Logo" width="44" height="44" style="object-fit: contain;">
                     <div>
                         <h4 style="margin: 0; line-height: 1.2;">{{ app()->getLocale() === 'hi' ? 'मिशन सामर्थ्य' : 'MISSION SAMARTHYA' }}</h4>
-                        <span style="font-size: 0.75rem; color: var(--color-saffron); font-weight: 700;">Ek Pahal Jila Program Baran</span>
+                        <span style="font-size: 0.75rem; color: var(--color-saffron); font-weight: 700;">स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां</span>
                     </div>
                 </div>
                 <p>

@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
 @section('title', app()->getLocale() === 'hi' 
-    ? 'मिशन सामर्थ्य — एक पहल जिला बारां | जिला प्रशासन, बारां, राजस्थान' 
-    : 'Mission Samarthya — Ek Pahal Jila Program Baran | District Administration, Baran, Rajasthan')
+    ? 'मिशन सामर्थ्य — स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां | जिला प्रशासन, बारां' 
+    : 'Mission Samarthya — Swastha Bachpan • Samarth Yuva • Saksham Sakhi — Samriddh Baran | District Administration, Baran')
 
 @section('content')
     <!-- 1. Hero Section -->

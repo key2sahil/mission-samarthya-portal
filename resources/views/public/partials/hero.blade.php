@@ -5,8 +5,8 @@
             <div class="hero-content">
                 <div class="hero-badge-group">
                     <span class="hero-tagline-badge">
-                        <i class="bi bi-geo-alt-fill text-warning"></i>
-                        <span>Ek Pahal Jila Program Baran</span>
+                        <i class="bi bi-star-fill text-warning"></i>
+                        <span>स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां</span>
                     </span>
                     <span class="hero-sub-pill">
                         {{ app()->getLocale() === 'hi' ? 'ग्रामीण युवाओं एवं बालिकाओं हेतु डिजिटल शिक्षा व सशक्तिकरण' : 'Digital Learning & Career Advancement Program for Rural Youth & Girls' }}
