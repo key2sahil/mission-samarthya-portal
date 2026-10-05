@@ -1,5 +1,5 @@
 <section class="domains-section" id="programs" aria-label="Mission Samarthya Three Core Domains">
-    <div id="domains" style="position: relative; top: -85px;"></div>
+    <div id="domains"></div>
     <div class="container">
         <div class="section-header">
             <span class="section-subtitle">{{ app()->getLocale() === 'hi' ? 'तीन प्रमुख स्तंभ' : 'Three Major Pillars' }}</span>

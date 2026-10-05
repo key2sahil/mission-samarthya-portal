@@ -1,5 +1,5 @@
-<section class="program-feature-section" id="samarth-yuva" style="background: #f8fafc;" aria-label="Samarth Yuva Initiative">
-    <div id="centres" style="position: relative; top: -85px;"></div>
+<section class="program-feature-section" id="centres" style="background: #f8fafc;" aria-label="Samarth Yuva Initiative">
+    <div id="samarth-yuva"></div>
     <div class="container">
         <div class="program-feature-grid reverse">
             <div class="program-feature-text">

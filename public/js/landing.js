@@ -55,6 +55,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // -------------------------------------------------------------
     const navLinks = document.querySelectorAll('.nav-link');
     const sections = [];
+    let isClickScrolling = false;
+    let clickScrollTimer = null;
+
     navLinks.forEach(link => {
         const href = link.getAttribute('href');
         if (href && href.startsWith('#')) {
@@ -62,24 +65,65 @@ document.addEventListener('DOMContentLoaded', () => {
             if (sec) {
                 sections.push({ el: sec, link: link });
             }
+
             link.addEventListener('click', () => {
+                isClickScrolling = true;
                 navLinks.forEach(l => l.classList.remove('active'));
                 link.classList.add('active');
+
+                clearTimeout(clickScrollTimer);
+                clickScrollTimer = setTimeout(() => {
+                    isClickScrolling = false;
+                }, 900);
             });
         }
     });
 
-    if (sections.length > 0) {
-        window.addEventListener('scroll', () => {
-            const scrollPos = window.scrollY + 120;
-            for (let i = sections.length - 1; i >= 0; i--) {
-                if (sections[i].el.offsetTop <= scrollPos) {
-                    navLinks.forEach(l => l.classList.remove('active'));
-                    sections[i].link.classList.add('active');
-                    break;
-                }
+    const updateScrollSpy = () => {
+        if (isClickScrolling || sections.length === 0) return;
+
+        // Ensure sections are checked in document top-to-bottom order
+        sections.sort((a, b) => a.el.offsetTop - b.el.offsetTop);
+
+        const scrollPos = window.scrollY + 140;
+        let activeLink = null;
+
+        for (let i = 0; i < sections.length; i++) {
+            const item = sections[i];
+            const top = item.el.offsetTop;
+            const bottom = top + item.el.offsetHeight;
+
+            if (scrollPos >= top && scrollPos < bottom) {
+                activeLink = item.link;
+                break;
+            } else if (scrollPos >= top) {
+                activeLink = item.link;
             }
-        }, { passive: true });
+        }
+
+        if (activeLink) {
+            navLinks.forEach(l => l.classList.remove('active'));
+            activeLink.classList.add('active');
+        }
+    };
+
+    if (sections.length > 0) {
+        window.addEventListener('scroll', updateScrollSpy, { passive: true });
+        window.addEventListener('resize', updateScrollSpy, { passive: true });
+        window.addEventListener('load', updateScrollSpy, { passive: true });
+
+        // If URL has a specific hash on page load (e.g. #about)
+        if (window.location.hash) {
+            const initialLink = document.querySelector(`.nav-link[href="${window.location.hash}"]`);
+            if (initialLink) {
+                isClickScrolling = true;
+                navLinks.forEach(l => l.classList.remove('active'));
+                initialLink.classList.add('active');
+                setTimeout(() => {
+                    isClickScrolling = false;
+                }, 1000);
+            }
+        }
     }
 
     // -------------------------------------------------------------

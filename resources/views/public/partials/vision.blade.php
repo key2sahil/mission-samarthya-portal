@@ -1,5 +1,5 @@
-<section class="vision-section" id="vision" aria-label="Vision of Mission Samarthya">
-    <div id="about" style="position: relative; top: -85px;"></div>
+<section class="vision-section" id="about" aria-label="About Mission Samarthya and Vision">
+    <div id="vision"></div>
     <div class="container">
         <div class="vision-card-container">
             <!-- Left Quotation Card (Preserving client exact wording) -->

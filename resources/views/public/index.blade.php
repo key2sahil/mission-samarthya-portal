@@ -8,14 +8,14 @@
     <!-- 1. Hero Section -->
     @include('public.partials.hero')
 
-    <!-- 2. Three Major Domains Showcase -->
+    <!-- 2. Guiding Vision & Core Principles (About Mission Samarthya) -->
+    @include('public.partials.vision')
+
+    <!-- 3. Three Major Domains Showcase (Programs) -->
     @include('public.partials.domains')
 
-    <!-- 3. Portal-Driven Live Impact Statistics -->
+    <!-- 4. Portal-Driven Live Impact Statistics -->
     @include('public.partials.statistics')
-
-    <!-- 4. Guiding Vision & Core Principles -->
-    @include('public.partials.vision')
 
     <!-- 5. 8 Pillars of Programme Capability -->
     @include('public.partials.capabilities')
