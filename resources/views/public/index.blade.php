@@ -1,0 +1,43 @@
+@extends('layouts.public')
+
+@section('title', app()->getLocale() === 'hi' 
+    ? 'मिशन सामर्थ्य — एक पहल जिला बारां | जिला प्रशासन, बारां, राजस्थान' 
+    : 'Mission Samarthya — Ek Pahal Jila Program Baran | District Administration, Baran, Rajasthan')
+
+@section('content')
+    <!-- 1. Hero Section -->
+    @include('public.partials.hero')
+
+    <!-- 2. Three Major Domains Showcase -->
+    @include('public.partials.domains')
+
+    <!-- 3. Portal-Driven Live Impact Statistics -->
+    @include('public.partials.statistics')
+
+    <!-- 4. Guiding Vision & Core Principles -->
+    @include('public.partials.vision')
+
+    <!-- 5. 8 Pillars of Programme Capability -->
+    @include('public.partials.capabilities')
+
+    <!-- 6. Pillar 01 Deep-Dive: Swastha Bachpan -->
+    @include('public.partials.swastha_bachpan')
+
+    <!-- 7. Pillar 02 Deep-Dive: Samarth Yuva / Samarthya Kendra -->
+    @include('public.partials.samarth_yuva')
+
+    <!-- 8. Pillar 03 Deep-Dive: Saksham Sakhi -->
+    @include('public.partials.saksham_sakhi')
+
+    <!-- 9. Field Voices, Student Stories & Published Press Clippings -->
+    @include('public.partials.stories')
+
+    <!-- 10. Categorized Photo Gallery & Field Glimpses -->
+    @include('public.partials.gallery')
+
+    <!-- 11. Guiding Leadership (Hon'ble PM & Hon'ble CM) -->
+    @include('public.partials.leadership')
+
+    <!-- 12. District Administration Contact & Office Coordinates -->
+    @include('public.partials.contact')
+@endsection
