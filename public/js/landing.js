@@ -192,19 +192,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // -------------------------------------------------------------
-    // 4. Gallery Filter Tabs
+    // 4. Gallery Filter Tabs & Carousel State
     // -------------------------------------------------------------
     const filterBtns = document.querySelectorAll('.filter-btn');
-    const galleryItems = document.querySelectorAll('.gallery-item');
+    const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+    let activeCategory = 'all';
 
     filterBtns.forEach(btn => {
         btn.addEventListener('click', () => {
             filterBtns.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
 
-            const filter = btn.getAttribute('data-filter');
+            activeCategory = btn.getAttribute('data-filter') || 'all';
             galleryItems.forEach(item => {
-                if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                const itemCategory = item.getAttribute('data-category');
+                if (activeCategory === 'all' || itemCategory === activeCategory) {
                     item.style.display = 'block';
                 } else {
                     item.style.display = 'none';
@@ -214,44 +216,181 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // -------------------------------------------------------------
-    // 5. Gallery Lightbox Modal
+    // 5. Gallery Lightbox Carousel Modal
     // -------------------------------------------------------------
     const modal = document.getElementById('galleryModal');
     const modalImg = document.getElementById('modalImg');
     const modalCaption = document.getElementById('modalCaption');
+    const modalCategory = document.getElementById('modalCategory');
+    const modalCounter = document.getElementById('modalCounter');
     const modalClose = document.getElementById('modalClose');
+    const modalPrev = document.getElementById('modalPrev');
+    const modalNext = document.getElementById('modalNext');
 
-    if (modal && modalImg && modalCaption) {
+    let currentPlaylist = [];
+    let currentIndex = 0;
+
+    const isHindi = document.documentElement.lang === 'hi' || document.body.classList.contains('devanagari');
+
+    const categoryLabels = {
+        'all': isHindi ? 'सभी झलकियां' : 'All Glimpses',
+        'samarth-yuva': 'Samarth Yuva',
+        'swastha-bachpan': 'Swastha Bachpan',
+        'saksham-sakhi': 'Saksham Sakhi',
+        'media': isHindi ? 'समाचार कतरनें' : 'Media Clippings'
+    };
+
+    function getFilteredItems() {
+        const visible = galleryItems.filter(item => {
+            const cat = item.getAttribute('data-category');
+            if (activeCategory === 'all') return true;
+            return cat === activeCategory;
+        });
+
+        return visible.map(item => {
+            const img = item.querySelector('img');
+            const cat = item.getAttribute('data-category') || 'all';
+            const domainSpan = item.querySelector('.gallery-overlay span');
+            return {
+                el: item,
+                src: img ? img.src : '',
+                alt: img ? img.alt : '',
+                caption: item.getAttribute('data-caption') || '',
+                category: cat,
+                domain: domainSpan ? domainSpan.textContent.trim() : (categoryLabels[cat] || cat)
+            };
+        });
+    }
+
+    function renderSlide(index) {
+        if (!currentPlaylist.length) return;
+
+        currentIndex = (index + currentPlaylist.length) % currentPlaylist.length;
+        const currentItem = currentPlaylist[currentIndex];
+
+        if (modalImg) {
+            modalImg.classList.add('fade-out');
+            setTimeout(() => {
+                modalImg.src = currentItem.src;
+                modalImg.alt = currentItem.alt || currentItem.caption;
+                modalImg.classList.remove('fade-out');
+            }, 120);
+        }
+
+        if (modalCaption) {
+            modalCaption.textContent = currentItem.caption || '';
+        }
+
+        if (modalCategory) {
+            modalCategory.textContent = currentItem.domain || categoryLabels[currentItem.category] || currentItem.category;
+        }
+
+        if (modalCounter) {
+            modalCounter.textContent = `${currentIndex + 1} / ${currentPlaylist.length}`;
+        }
+
+        if (modalPrev && modalNext) {
+            if (currentPlaylist.length <= 1) {
+                modalPrev.style.display = 'none';
+                modalNext.style.display = 'none';
+            } else {
+                modalPrev.style.display = 'flex';
+                modalNext.style.display = 'flex';
+            }
+        }
+    }
+
+    function openModalWithItem(item) {
+        currentPlaylist = getFilteredItems();
+
+        let foundIdx = currentPlaylist.findIndex(p => p.el === item);
+        if (foundIdx === -1) {
+            const img = item.querySelector('img');
+            const cat = item.getAttribute('data-category') || 'all';
+            currentPlaylist = [{
+                el: item,
+                src: img ? img.src : '',
+                alt: img ? img.alt : '',
+                caption: item.getAttribute('data-caption') || '',
+                category: cat,
+                domain: categoryLabels[cat] || cat
+            }];
+            foundIdx = 0;
+        }
+
+        renderSlide(foundIdx);
+        modal.classList.add('show');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+    }
+
+    if (modal && modalImg) {
         galleryItems.forEach(item => {
-            item.addEventListener('click', () => {
-                const img = item.querySelector('img');
-                const caption = item.getAttribute('data-caption');
-                if (img) {
-                    modalImg.src = img.src;
-                    modalCaption.textContent = caption || '';
-                    modal.classList.add('show');
-                    document.body.style.overflow = 'hidden';
+            item.addEventListener('click', () => openModalWithItem(item));
+            item.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openModalWithItem(item);
                 }
             });
         });
 
-        const closeModal = () => {
-            modal.classList.remove('show');
-            document.body.style.overflow = '';
-        };
+        if (modalClose) modalClose.addEventListener('click', closeModal);
 
-        if (modalClose) {
-            modalClose.addEventListener('click', closeModal);
+        if (modalPrev) {
+            modalPrev.addEventListener('click', (e) => {
+                e.stopPropagation();
+                renderSlide(currentIndex - 1);
+            });
+        }
+
+        if (modalNext) {
+            modalNext.addEventListener('click', (e) => {
+                e.stopPropagation();
+                renderSlide(currentIndex + 1);
+            });
         }
 
         modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('show')) {
+            if (e.target === modal || e.target.classList.contains('gallery-modal-media-wrapper')) {
                 closeModal();
             }
         });
+
+        document.addEventListener('keydown', (e) => {
+            if (!modal.classList.contains('show')) return;
+
+            if (e.key === 'Escape') {
+                closeModal();
+            } else if (e.key === 'ArrowLeft') {
+                renderSlide(currentIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+                renderSlide(currentIndex + 1);
+            }
+        });
+
+        // Touch Swipe Gestures for Mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        modal.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        modal.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            const threshold = 40;
+            if (touchEndX < touchStartX - threshold) {
+                renderSlide(currentIndex + 1);
+            } else if (touchEndX > touchStartX + threshold) {
+                renderSlide(currentIndex - 1);
+            }
+        }, { passive: true });
     }
 });

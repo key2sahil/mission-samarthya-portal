@@ -70,13 +70,32 @@
     <!-- Footer -->
     @include('public.partials.footer')
 
-    <!-- Lightbox Modal for Gallery -->
-    <div id="galleryModal" class="gallery-modal" role="dialog" aria-modal="true" aria-hidden="true">
+    <!-- Lightbox Modal for Gallery with Carousel -->
+    <div id="galleryModal" class="gallery-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Image Preview Carousel">
+        <button id="modalClose" class="gallery-modal-close" aria-label="Close Preview">
+            <i class="bi bi-x-lg"></i>
+        </button>
+
+        <button id="modalPrev" class="gallery-modal-nav modal-prev" aria-label="Previous Image" title="Previous Image (Left Arrow)">
+            <i class="bi bi-chevron-left"></i>
+        </button>
+
         <div class="gallery-modal-content">
-            <button id="modalClose" class="gallery-modal-close" aria-label="Close Preview">&times;</button>
-            <img id="modalImg" src="" alt="Enlarged view">
-            <div id="modalCaption" class="gallery-modal-caption"></div>
+            <div class="gallery-modal-media-wrapper">
+                <img id="modalImg" src="" alt="Enlarged view">
+            </div>
+            <div class="gallery-modal-footer">
+                <div class="gallery-modal-info">
+                    <span id="modalCategory" class="gallery-modal-category"></span>
+                    <div id="modalCaption" class="gallery-modal-caption"></div>
+                </div>
+                <div id="modalCounter" class="gallery-modal-counter"></div>
+            </div>
         </div>
+
+        <button id="modalNext" class="gallery-modal-nav modal-next" aria-label="Next Image" title="Next Image (Right Arrow)">
+            <i class="bi bi-chevron-right"></i>
+        </button>
     </div>
 
     <!-- Scripts -->
