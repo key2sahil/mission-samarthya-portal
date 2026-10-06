@@ -29,6 +29,16 @@ class LoginController extends Controller
         return CaptchaService::renderImage();
     }
 
+    /**
+     * Endpoint for retrieving audio spoken phrase of the current Captcha
+     */
+    public function getCaptchaAudio(): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
+            'phrase' => CaptchaService::getAudioPhrase(),
+        ]);
+    }
+
     public function login(Request $request)
     {
         $request->validate([
@@ -43,7 +53,7 @@ class LoginController extends Controller
         if (! CaptchaService::verify($request->captcha)) {
             return back()
                 ->withInput(['username' => $request->username, 'remember' => $request->boolean('remember')])
-                ->withErrors(['captcha' => 'Invalid or expired security code. Please try again.']);
+                ->withErrors(['captcha' => 'Invalid or expired security code (case-sensitive). Please try again.']);
         }
 
         $credentials = [

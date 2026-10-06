@@ -54,13 +54,17 @@
         </div>
 
         <div class="form-group">
-            <label for="captcha">Security Code (CAPTCHA)</label>
+            <label for="captcha">Security Code (CAPTCHA) <span style="font-size: 0.75rem; color: #dc2626; font-weight: 500;">(Case-sensitive)</span></label>
             <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                <div style="border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; background: #f8fafc; height: 46px; display: inline-flex; align-items: center;">
-                    <img id="captchaImage" src="{{ route('captcha.image') }}" alt="Security Captcha" style="height: 46px; width: 160px; display: block; object-fit: cover;">
+                <div style="border: 1.5px solid var(--border); border-radius: 8px; overflow: hidden; background: #f8fafc; height: 48px; display: inline-flex; align-items: center;">
+                    <img id="captchaImage" src="{{ route('captcha.image') }}" alt="Security Captcha" style="height: 48px; width: 175px; display: block; object-fit: cover;">
                 </div>
+                <button type="button" id="audioCaptchaBtn" onclick="playCaptchaAudio()" title="Listen to CAPTCHA code" aria-label="Listen to CAPTCHA code"
+                    style="height: 48px; width: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: var(--primary); cursor: pointer; transition: all 0.2s;">
+                    <i id="audioIcon" class="bi bi-volume-up-fill" style="font-size: 1.25rem;"></i>
+                </button>
                 <button type="button" onclick="refreshCaptcha()" title="Refresh Security Code" aria-label="Refresh Security Code"
-                    style="height: 46px; width: 46px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: var(--primary); cursor: pointer; transition: background 0.2s;">
+                    style="height: 48px; width: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1.5px solid var(--border); background: var(--white); color: var(--primary); cursor: pointer; transition: background 0.2s;">
                     <i class="bi bi-arrow-clockwise" style="font-size: 1.25rem;"></i>
                 </button>
             </div>
@@ -68,9 +72,12 @@
                 <i class="bi bi-shield-check"></i>
                 <input type="text" id="captcha" name="captcha"
                     class="{{ $errors->has('captcha') ? 'is-invalid' : '' }}"
-                    placeholder="Enter security code above"
+                    placeholder="Enter 6-char code (Case-sensitive)"
                     autocomplete="off" maxlength="6" required>
             </div>
+            <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 4px;">
+                <i class="bi bi-info-circle"></i> Contains capital letters, small letters, and digits.
+            </small>
             @error('captcha')
                 <span class="invalid-feedback">{{ $message }}</span>
             @enderror
@@ -112,7 +119,102 @@ function toggleAuthPassword(icon) {
     }
 }
 
+// Web Audio API background static/radio noise generator
+let captchaAudioCtx = null;
+let currentNoiseSource = null;
+let currentNoiseGain = null;
+let stopNoiseTimer = null;
+window.activeCaptchaUtterance = null;
+
+function stopAudioNoise() {
+    if (stopNoiseTimer) {
+        clearTimeout(stopNoiseTimer);
+        stopNoiseTimer = null;
+    }
+    if (currentNoiseSource) {
+        try {
+            if (currentNoiseGain && captchaAudioCtx) {
+                currentNoiseGain.gain.cancelScheduledValues(captchaAudioCtx.currentTime);
+                currentNoiseGain.gain.setValueAtTime(0, captchaAudioCtx.currentTime);
+            }
+            currentNoiseSource.stop();
+            currentNoiseSource.disconnect();
+        } catch (e) {}
+        currentNoiseSource = null;
+        currentNoiseGain = null;
+    }
+}
+
+function startAudioNoise() {
+    try {
+        stopAudioNoise();
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        if (!captchaAudioCtx || captchaAudioCtx.state === 'closed') {
+            captchaAudioCtx = new AudioContextClass();
+        }
+        if (captchaAudioCtx.state === 'suspended') {
+            captchaAudioCtx.resume();
+        }
+
+        // Generate 3 seconds of realistic security static/pink noise with crackle
+        const sampleRate = captchaAudioCtx.sampleRate;
+        const bufferSize = sampleRate * 3;
+        const buffer = captchaAudioCtx.createBuffer(1, bufferSize, sampleRate);
+        const output = buffer.getChannelData(0);
+
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + (0.028 * white)) / 1.028;
+            const pop = (Math.random() < 0.003) ? (Math.random() * 0.4 - 0.2) : 0;
+            output[i] = (lastOut * 3.0) + (white * 0.08) + pop;
+        }
+
+        const source = captchaAudioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+
+        // Bandpass filter to create authentic radio static / interference effect
+        const filter = captchaAudioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1100;
+        filter.Q.value = 0.9;
+
+        const gainNode = captchaAudioCtx.createGain();
+        const now = captchaAudioCtx.currentTime;
+        gainNode.gain.cancelScheduledValues(now);
+        gainNode.gain.setValueAtTime(0.01, now);
+        gainNode.gain.linearRampToValueAtTime(0.09, now + 0.1);
+
+        source.connect(filter);
+        filter.connect(gainNode);
+        gainNode.connect(captchaAudioCtx.destination);
+
+        source.start(0);
+        currentNoiseSource = source;
+        currentNoiseGain = gainNode;
+    } catch (e) {
+        console.warn('Audio noise could not be started:', e);
+    }
+}
+
 function refreshCaptcha() {
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+    stopAudioNoise();
+
+    const audioBtn = document.getElementById('audioCaptchaBtn');
+    const audioIcon = document.getElementById('audioIcon');
+    if (audioBtn && audioIcon) {
+        audioIcon.className = 'bi bi-volume-up-fill';
+        audioBtn.style.color = 'var(--primary)';
+        audioBtn.disabled = false;
+    }
+
     const img = document.getElementById('captchaImage');
     if (img) {
         img.src = '{{ route('captcha.image') }}?' + Date.now();
@@ -120,6 +222,79 @@ function refreshCaptcha() {
         if (input) {
             input.value = '';
             input.focus();
+        }
+    }
+}
+
+function playCaptchaAudio() {
+    const btn = document.getElementById('audioCaptchaBtn');
+    const icon = document.getElementById('audioIcon');
+
+    if (!btn || btn.disabled) return;
+
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
+    }
+
+    icon.className = 'bi bi-soundwave';
+    btn.style.color = '#dc2626';
+    btn.disabled = true;
+
+    fetch('{{ route('captcha.audio') }}?' + Date.now())
+        .then(response => response.json())
+        .then(data => {
+            if (!data.phrase) {
+                resetAudioBtn();
+                return;
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.resume();
+
+                // Start background static noise simultaneously with speech
+                startAudioNoise();
+
+                const utterance = new SpeechSynthesisUtterance(data.phrase);
+                window.activeCaptchaUtterance = utterance;
+                utterance.rate = 0.8;
+                utterance.pitch = 1.0;
+                utterance.volume = 1.0;
+
+                const finish = () => {
+                    stopAudioNoise();
+                    window.activeCaptchaUtterance = null;
+                    resetAudioBtn();
+                };
+
+                utterance.onend = finish;
+                utterance.onerror = finish;
+
+                // Safety timeout in case onend doesn't fire
+                setTimeout(() => {
+                    if (btn.disabled) {
+                        finish();
+                    }
+                }, 14000);
+
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Audio speech synthesis is not supported on this browser.');
+                resetAudioBtn();
+            }
+        })
+        .catch(err => {
+            console.error('Audio CAPTCHA error:', err);
+            resetAudioBtn();
+        });
+
+    function resetAudioBtn() {
+        stopAudioNoise();
+        if (icon) icon.className = 'bi bi-volume-up-fill';
+        if (btn) {
+            btn.style.color = 'var(--primary)';
+            btn.disabled = false;
         }
     }
 }

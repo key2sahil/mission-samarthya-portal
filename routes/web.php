@@ -30,6 +30,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLogin'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
     Route::get('/captcha/image', [LoginController::class, 'getCaptchaImage'])->name('captcha.image');
+    Route::get('/captcha/audio', [LoginController::class, 'getCaptchaAudio'])->name('captcha.audio');
 });
 
 // -------------------------------------------------------
