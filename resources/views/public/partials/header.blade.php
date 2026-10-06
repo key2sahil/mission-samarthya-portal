@@ -2,13 +2,10 @@
     <div class="container">
         <nav class="navbar" role="navigation" aria-label="Main Navigation">
             <a href="{{ route('home') }}" class="brand-wrapper" aria-label="Mission Samarthya Homepage">
-                <img src="{{ asset('images/logo.png') }}" alt="Mission Samarthya Portal Emblem" class="brand-logo" height="52" width="52">
+                <img src="{{ asset('images/logo.png') }}" alt="Mission Samarthya Portal Emblem" class="brand-logo" height="42" width="42">
                 <div class="brand-text">
-                    <h1>
-                        {{ app()->getLocale() === 'hi' ? 'मिशन सामर्थ्य' : 'MISSION SAMARTHYA' }}
-                    </h1>
-                    <span class="brand-tagline">{{ app()->getLocale() === 'hi' ? 'स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां' : 'स्वस्थ बचपन • समर्थ युवा • सक्षम सखी — समृद्ध बारां' }}</span>
-                    <span class="district-sub">{{ app()->getLocale() === 'hi' ? 'जिला प्रशासन, बारां (राजस्थान)' : 'District Administration, Baran, Rajasthan' }}</span>
+                    <span class="nav-brand-title">{{ app()->getLocale() === 'hi' ? 'मिशन सामर्थ्य' : 'MISSION SAMARTHYA' }}</span>
+                    <span class="nav-brand-sub">{{ app()->getLocale() === 'hi' ? 'जिला प्रशासन, बारां' : 'District Administration, Baran' }}</span>
                 </div>
             </a>
 

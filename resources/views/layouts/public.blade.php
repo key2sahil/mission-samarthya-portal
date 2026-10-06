@@ -59,6 +59,9 @@
     <!-- Top Utility Bar -->
     @include('public.partials.topbar')
 
+    <!-- Top Government Dignitary Masthead (Hon'ble PM & Hon'ble CM) -->
+    @include('public.partials.masthead')
+
     <!-- Main Navigation Header -->
     @include('public.partials.header')
 

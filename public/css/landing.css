@@ -178,6 +178,286 @@ button {
 }
 
 /* ============================================================
+   TOP GOVERNMENT DIGNITARY MASTHEAD (HON'BLE PM & HON'BLE CM)
+   ============================================================ */
+.top-dignitary-masthead {
+  background: #ffffff;
+  position: relative;
+  border-bottom: 1px solid rgba(16, 42, 84, 0.08);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.tricolor-accent-strip {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #FF9933 0%, #FF9933 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #138808 66.6%, #138808 100%);
+  display: block;
+}
+
+.masthead-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 0;
+  gap: 1.5rem;
+}
+
+/* Left Brand Block */
+.masthead-brand-block {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.emblem-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.emblem-img {
+  height: 64px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.08));
+}
+
+.brand-separator {
+  width: 1.5px;
+  height: 62px;
+  background: linear-gradient(180deg, rgba(16, 42, 84, 0.08), rgba(16, 42, 84, 0.3), rgba(16, 42, 84, 0.08));
+  flex-shrink: 0;
+}
+
+.mission-identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.govt-subline {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #102a54;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.govt-subline .bullet-sep {
+  color: #ea580c;
+  font-size: 0.9rem;
+}
+
+.portal-heading-link {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  text-decoration: none;
+}
+
+.mission-logo-symbol {
+  height: 52px;
+  width: 52px;
+  object-fit: contain;
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.title-text-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.main-portal-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: #102a54;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-family: 'Outfit', 'Noto Sans Devanagari', sans-serif;
+}
+
+.main-portal-motto {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #c2410c;
+  letter-spacing: 0.01em;
+  margin-top: 2px;
+}
+
+/* Right Dignitaries Block */
+.masthead-leaders-block {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  flex-shrink: 0;
+}
+
+.top-leader-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+  padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 8px rgba(16, 42, 84, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.top-leader-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(16, 42, 84, 0.08);
+  border-color: #cbd5e1;
+}
+
+.leader-portrait-frame {
+  position: relative;
+  width: 60px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  border: 2px solid #ffffff;
+  flex-shrink: 0;
+  background: #f1f5f9;
+}
+
+.leader-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+.leader-gold-ring {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #f97316, #eab308, #22c55e);
+}
+
+.leader-gold-ring.state-ring {
+  background: linear-gradient(90deg, #eab308, #22c55e, #0284c7);
+}
+
+.leader-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.leader-designation-badge {
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 1px 6px;
+  border-radius: 4px;
+  width: fit-content;
+  line-height: 1.3;
+}
+
+.national-badge {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.state-badge {
+  background: #f0fdf4;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.leader-display-name {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 2px 0 1px;
+  line-height: 1.2;
+}
+
+.leader-jurisdiction {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.leaders-divider {
+  width: 1px;
+  height: 48px;
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1199px) {
+  .masthead-wrapper {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .masthead-wrapper {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .masthead-brand-block {
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .brand-separator {
+    display: none;
+  }
+  .portal-heading-link {
+    flex-direction: column;
+    text-align: center;
+  }
+  .masthead-leaders-block {
+    flex-direction: row;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+  }
+  .top-leader-card {
+    padding: 0.35rem 0.6rem;
+  }
+  .leader-portrait-frame {
+    width: 50px;
+    height: 60px;
+  }
+  .leader-display-name {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .masthead-leaders-block {
+    flex-direction: column;
+    width: 100%;
+  }
+  .top-leader-card {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .leaders-divider {
+    display: none;
+  }
+}
+
+/* ============================================================
    MAIN HEADER
    ============================================================ */
 .main-header {
@@ -207,32 +487,21 @@ button {
 }
 
 .brand-logo {
-  height: 52px;
+  height: 42px;
   width: auto;
   object-fit: contain;
 }
 
-.brand-text h1 {
-  font-size: 1.25rem;
+.brand-text .nav-brand-title {
+  font-size: 1.15rem;
   font-weight: 800;
   color: var(--color-primary);
   line-height: 1.15;
-  letter-spacing: -0.01em;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.brand-text .brand-tagline {
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: var(--color-crimson);
-  letter-spacing: 0.02em;
   display: block;
-  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
-.brand-text .district-sub {
+.brand-text .nav-brand-sub {
   font-size: 0.72rem;
   color: var(--color-text-muted);
   display: block;
