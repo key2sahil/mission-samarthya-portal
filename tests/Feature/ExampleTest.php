@@ -16,6 +16,9 @@ class ExampleTest extends TestCase
         $response->assertStatus(200);
 
         $guestHomeResponse = $this->get('/');
-        $guestHomeResponse->assertRedirect('/login');
+        $guestHomeResponse->assertStatus(200);
+
+        $statsResponse = $this->get('/api/public/statistics');
+        $statsResponse->assertStatus(200)->assertJson(['success' => true]);
     }
 }

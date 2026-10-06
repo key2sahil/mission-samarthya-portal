@@ -14,6 +14,7 @@ use App\Http\Controllers\ParticipantController;
 use App\Http\Controllers\TimetableController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\PublicLandingPageController;
 use App\Http\Controllers\ReportController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +23,14 @@ use Illuminate\Support\Facades\Route;
 | Web Routes — Mission Samarthya Portal
 |--------------------------------------------------------------------------
 */
+
+// -------------------------------------------------------
+// Public Landing Page & Safe Open Statistics
+// -------------------------------------------------------
+Route::get('/', [PublicLandingPageController::class, 'index'])->name('home');
+Route::get('/api/public/statistics', [PublicLandingPageController::class, 'statistics'])
+    ->name('api.public.statistics')
+    ->middleware('throttle:60,1');
 
 // -------------------------------------------------------
 // Guest Routes
@@ -58,7 +67,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['profile.complete'])->group(function () {
 
         // Dashboard
-        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
         // Notifications
         Route::prefix('notifications')->name('notifications.')->group(function () {
