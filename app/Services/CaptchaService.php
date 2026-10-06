@@ -83,15 +83,15 @@ class CaptchaService
             if (ctype_upper($char)) {
                 $parts[] = 'Capital ' . $char;
             } elseif (ctype_lower($char)) {
-                $parts[] = 'small ' . $char;
+                $parts[] = 'Small ' . $char;
             } elseif (ctype_digit($char)) {
-                $parts[] = 'number ' . $char;
+                $parts[] = 'Number ' . $char;
             } else {
                 $parts[] = $char;
             }
         }
 
-        return implode(', ', $parts);
+        return implode('. ', $parts) . '.';
     }
 
     /**

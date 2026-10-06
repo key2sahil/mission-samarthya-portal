@@ -124,7 +124,43 @@ let captchaAudioCtx = null;
 let currentNoiseSource = null;
 let currentNoiseGain = null;
 let stopNoiseTimer = null;
+let cachedVoices = [];
 window.activeCaptchaUtterance = null;
+
+// Preload speech voices as soon as available
+function initSpeechVoices() {
+    if ('speechSynthesis' in window) {
+        cachedVoices = window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+            cachedVoices = window.speechSynthesis.getVoices();
+        };
+    }
+}
+initSpeechVoices();
+
+function getPreferredVoice() {
+    if (!cachedVoices.length && 'speechSynthesis' in window) {
+        cachedVoices = window.speechSynthesis.getVoices();
+    }
+    return cachedVoices.find(v => v.lang === 'en-US' && !v.localService) ||
+           cachedVoices.find(v => v.lang === 'en-US') ||
+           cachedVoices.find(v => v.lang === 'en-GB') ||
+           cachedVoices.find(v => v.lang === 'en-IN') ||
+           cachedVoices.find(v => v.lang && v.lang.startsWith('en')) ||
+           cachedVoices[0] || null;
+}
+
+function ensureAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    if (!captchaAudioCtx || captchaAudioCtx.state === 'closed') {
+        captchaAudioCtx = new AudioContextClass();
+    }
+    if (captchaAudioCtx.state === 'suspended') {
+        captchaAudioCtx.resume();
+    }
+    return captchaAudioCtx;
+}
 
 function stopAudioNoise() {
     if (stopNoiseTimer) {
@@ -149,49 +185,42 @@ function startAudioNoise() {
     try {
         stopAudioNoise();
 
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
 
-        if (!captchaAudioCtx || captchaAudioCtx.state === 'closed') {
-            captchaAudioCtx = new AudioContextClass();
-        }
-        if (captchaAudioCtx.state === 'suspended') {
-            captchaAudioCtx.resume();
-        }
-
-        // Generate 3 seconds of realistic security static/pink noise with crackle
-        const sampleRate = captchaAudioCtx.sampleRate;
+        // Generate 3 seconds of realistic security static/pink noise with subtle crackle
+        const sampleRate = ctx.sampleRate;
         const bufferSize = sampleRate * 3;
-        const buffer = captchaAudioCtx.createBuffer(1, bufferSize, sampleRate);
+        const buffer = ctx.createBuffer(1, bufferSize, sampleRate);
         const output = buffer.getChannelData(0);
 
         let lastOut = 0.0;
         for (let i = 0; i < bufferSize; i++) {
             const white = Math.random() * 2 - 1;
-            lastOut = (lastOut + (0.028 * white)) / 1.028;
-            const pop = (Math.random() < 0.003) ? (Math.random() * 0.4 - 0.2) : 0;
-            output[i] = (lastOut * 3.0) + (white * 0.08) + pop;
+            lastOut = (lastOut + (0.02 * white)) / 1.02;
+            const pop = (Math.random() < 0.002) ? (Math.random() * 0.25 - 0.125) : 0;
+            output[i] = (lastOut * 2.5) + (white * 0.05) + pop;
         }
 
-        const source = captchaAudioCtx.createBufferSource();
+        const source = ctx.createBufferSource();
         source.buffer = buffer;
         source.loop = true;
 
         // Bandpass filter to create authentic radio static / interference effect
-        const filter = captchaAudioCtx.createBiquadFilter();
+        const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
         filter.frequency.value = 1100;
         filter.Q.value = 0.9;
 
-        const gainNode = captchaAudioCtx.createGain();
-        const now = captchaAudioCtx.currentTime;
+        const gainNode = ctx.createGain();
+        const now = ctx.currentTime;
         gainNode.gain.cancelScheduledValues(now);
-        gainNode.gain.setValueAtTime(0.01, now);
-        gainNode.gain.linearRampToValueAtTime(0.09, now + 0.1);
+        gainNode.gain.setValueAtTime(0.005, now);
+        gainNode.gain.linearRampToValueAtTime(0.035, now + 0.12);
 
         source.connect(filter);
         filter.connect(gainNode);
-        gainNode.connect(captchaAudioCtx.destination);
+        gainNode.connect(ctx.destination);
 
         source.start(0);
         currentNoiseSource = source;
@@ -232,10 +261,8 @@ function playCaptchaAudio() {
 
     if (!btn || btn.disabled) return;
 
-    if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.resume();
-    }
+    // Immediately unlock Web Audio API context during user click gesture
+    ensureAudioContext();
 
     icon.className = 'bi bi-soundwave';
     btn.style.color = '#dc2626';
@@ -243,44 +270,63 @@ function playCaptchaAudio() {
 
     fetch('{{ route('captcha.audio') }}?' + Date.now())
         .then(response => response.json())
-        .then(data => {
+        .then(async data => {
             if (!data.phrase) {
                 resetAudioBtn();
                 return;
             }
 
             if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                window.speechSynthesis.resume();
+                // If already speaking, safely cancel and wait 60ms to avoid Chrome interrupt race
+                if (window.speechSynthesis.speaking) {
+                    window.speechSynthesis.cancel();
+                    await new Promise(r => setTimeout(r, 60));
+                }
 
-                // Start background static noise simultaneously with speech
+                // Start security radio static noise
                 startAudioNoise();
 
                 const utterance = new SpeechSynthesisUtterance(data.phrase);
                 window.activeCaptchaUtterance = utterance;
-                utterance.rate = 0.8;
+
+                const voice = getPreferredVoice();
+                if (voice) {
+                    utterance.voice = voice;
+                }
+
+                utterance.rate = 0.82;
                 utterance.pitch = 1.0;
                 utterance.volume = 1.0;
 
+                let safetyTimer = null;
                 const finish = () => {
+                    if (safetyTimer) clearTimeout(safetyTimer);
                     stopAudioNoise();
                     window.activeCaptchaUtterance = null;
                     resetAudioBtn();
                 };
 
                 utterance.onend = finish;
-                utterance.onerror = finish;
+                utterance.onerror = (e) => {
+                    console.warn('SpeechSynthesis event notice:', e.error);
+                    finish();
+                };
 
-                // Safety timeout in case onend doesn't fire
-                setTimeout(() => {
+                // Safety timeout
+                safetyTimer = setTimeout(() => {
                     if (btn.disabled) {
                         finish();
                     }
                 }, 14000);
 
+                // Resume if Chrome put speech into paused state
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
                 window.speechSynthesis.speak(utterance);
             } else {
-                alert('Audio speech synthesis is not supported on this browser.');
+                alert('Audio speech is not supported in this browser.');
                 resetAudioBtn();
             }
         })
