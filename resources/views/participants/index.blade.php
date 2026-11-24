@@ -99,4 +99,12 @@
                     </tbody>
                 </table>
             </div>
+        </div>
+        @if($participants->hasPages())
+            <div class="card-body border-top">
+                {{ $participants->links() }}
+            </div>
+        @endif
+    </div>
+</div>
 @endsection
