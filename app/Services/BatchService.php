@@ -140,29 +140,38 @@ class BatchService
             $batchName = $batch->batch_name;
             $batchId   = $batch->id;
 
-            // Remove any stored attendance photos for this batch
-            $attendances = \App\Models\Attendance::where('batch_id', $batchId)->get();
+            // 1. Remove any stored attendance photos and delete attendance records & attendances for this batch
+            $attendances   = \App\Models\Attendance::where('batch_id', $batchId)->get();
+            $attendanceIds = $attendances->pluck('id');
             foreach ($attendances as $attendance) {
                 if ($attendance->photograph_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($attendance->photograph_path)) {
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($attendance->photograph_path);
                 }
             }
+            if ($attendanceIds->isNotEmpty()) {
+                \App\Models\AttendanceRecord::whereIn('attendance_id', $attendanceIds)->delete();
+                \App\Models\Attendance::whereIn('id', $attendanceIds)->delete();
+            }
 
-            // Delete approval requests linked to timetables of this batch
+            // 2. Delete approval requests and timetable sessions linked to this batch
             $timetableIds = $batch->timetables()->pluck('id');
             if ($timetableIds->isNotEmpty()) {
                 \App\Models\ApprovalRequest::whereIn('type', ['timetable', 'timetable_edit'])
                     ->whereIn('reference_id', $timetableIds)
                     ->delete();
+                \App\Models\Timetable::whereIn('id', $timetableIds)->delete();
             }
 
-            // Permanently delete batch (cascades enrollments, timetables, attendances)
+            // 3. Delete batch enrollments
+            \App\Models\Enrollment::where('batch_id', $batchId)->delete();
+
+            // 4. Permanently delete batch
             $batch->delete();
 
             AuditService::log(
                 'Batch Management',
                 'Batch Permanently Deleted',
-                "Permanently deleted batch '{$batchName}'",
+                "Permanently deleted batch '{$batchName}' along with its timetable sessions and attendances",
                 $batchId,
                 'Batch'
             );

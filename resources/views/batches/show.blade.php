@@ -24,7 +24,7 @@
             </form>
         @endif
         @if(auth()->user()->isDistrictAdmin())
-            <form method="POST" action="{{ route('batches.destroy', $batch) }}" onsubmit="confirmSwal(event, 'Are you sure you want to permanently delete this batch? Once deleted, this record cannot be retrieved back.', this)">
+            <form method="POST" action="{{ route('batches.destroy', $batch) }}" onsubmit="confirmSwal(event, 'Are you sure you want to permanently delete this batch?<br/><br/>All of its timetable sessions and attendance records will also be permanently removed and cannot be retrieved back.', this)">
                 @csrf
                 @method('DELETE')
                 <button type="submit" class="btn btn-outline-danger">

@@ -119,9 +119,20 @@
                                 <td><span class="badge bg-success">{{ $a->present_count }}</span></td>
                                 <td><span class="badge bg-danger">{{ $a->absent_count }}</span></td>
                                 <td>
-                                    <a href="{{ route('attendance.show', $a->id) }}" class="btn btn-sm btn-outline-info" title="View Details">
-                                        <i class="bi bi-eye"></i> View
-                                    </a>
+                                    <div class="d-flex gap-1 align-items-center">
+                                        <a href="{{ route('attendance.show', $a->id) }}" class="btn btn-sm btn-outline-info btn-sm-action" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if(auth()->user()->isDistrictAdmin())
+                                            <form method="POST" action="{{ route('attendance.destroy', $a->id) }}" class="d-inline" onsubmit="confirmSwal(event, 'Are you sure you want to permanently delete this attendance record? Once deleted, this record cannot be retrieved back.', this)">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger btn-sm-action" title="Delete Permanently">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty

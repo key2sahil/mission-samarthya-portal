@@ -160,6 +160,7 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/create/{timetable}', [AttendanceController::class, 'create'])->name('create');
             Route::post('/', [AttendanceController::class, 'store'])->name('store');
             Route::get('/{attendance}', [AttendanceController::class, 'show'])->name('show');
+            Route::delete('/{attendance}', [AttendanceController::class, 'destroy'])->name('destroy')->middleware('role:district_admin');
         });
 
         // -------------------------------------------------------

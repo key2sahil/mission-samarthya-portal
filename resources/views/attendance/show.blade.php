@@ -4,9 +4,20 @@
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Attendance Details</h2>
-        <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to History
-        </a>
+        <div class="d-flex gap-2">
+            @if(auth()->user()->isDistrictAdmin())
+                <form method="POST" action="{{ route('attendance.destroy', $attendance->id) }}" onsubmit="confirmSwal(event, 'Are you sure you want to permanently delete this attendance record? Once deleted, this record cannot be retrieved back.', this)">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="bi bi-trash"></i> Delete Permanently
+                    </button>
+                </form>
+            @endif
+            <a href="{{ route('attendance.index') }}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to History
+            </a>
+        </div>
     </div>
 
     <div class="row">

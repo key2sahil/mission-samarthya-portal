@@ -503,4 +503,35 @@ class AttendanceController extends Controller
         $attendance->load(['batch.course', 'batch.center', 'timetable', 'submittedBy', 'records.participant']);
         return view('attendance.show', compact('attendance'));
     }
+
+    public function destroy(Attendance $attendance)
+    {
+        if (!auth()->user()->isDistrictAdmin()) {
+            abort(403, 'Only District Admins can permanently delete attendance records.');
+        }
+
+        $attendanceId   = $attendance->id;
+        $attendanceDate = Carbon::parse($attendance->attendance_date)->format('d M Y');
+        $batchName      = $attendance->batch->batch_name ?? 'N/A';
+
+        \Illuminate\Support\Facades\DB::transaction(function () use ($attendance, $attendanceId, $attendanceDate, $batchName) {
+            if ($attendance->photograph_path && Storage::disk('public')->exists($attendance->photograph_path)) {
+                Storage::disk('public')->delete($attendance->photograph_path);
+            }
+
+            AttendanceRecord::where('attendance_id', $attendanceId)->delete();
+            $attendance->delete();
+
+            AuditService::log(
+                'Attendance Management',
+                'Attendance Permanently Deleted',
+                "Permanently deleted attendance record (Date: {$attendanceDate}, Batch: '{$batchName}')",
+                $attendanceId,
+                'Attendance'
+            );
+        });
+
+        return redirect()->route('attendance.index')
+            ->with('success', "Attendance record for '{$batchName}' on {$attendanceDate} has been permanently deleted from the database.");
+    }
 }
