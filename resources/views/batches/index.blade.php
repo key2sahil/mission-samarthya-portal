@@ -7,12 +7,38 @@
         <h1><i class="bi bi-collection me-2"></i>Batches</h1>
         <p>Manage training batches under Mission Samarthya</p>
     </div>
-    @if(auth()->user()->isCenterCoordinator())
-    <a href="{{ route('batches.create') }}" class="btn-primary-custom">
-        <i class="bi bi-plus-lg"></i> Create Batch
-    </a>
-    @endif
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        @if(auth()->user()->isDistrictAdmin())
+        <form method="POST" action="{{ route('batches.update-max-capacity') }}" class="d-flex align-items-center gap-2 bg-white border rounded-3 px-3 py-1 shadow-sm">
+            @csrf
+            <label for="max_capacity_input" class="small fw-semibold text-muted mb-0 text-nowrap">
+                <i class="bi bi-people-fill text-primary me-1"></i>Max Participants / Batch:
+            </label>
+            <input type="number" id="max_capacity_input" name="max_capacity"
+                class="form-control form-control-sm text-center fw-bold"
+                style="width: 85px;"
+                min="{{ \App\Models\Batch::MIN_MAX_CAPACITY }}"
+                value="{{ old('max_capacity', \App\Models\Batch::getMaxCapacity()) }}"
+                title="Minimum allowed limit is {{ \App\Models\Batch::MIN_MAX_CAPACITY }}"
+                required>
+            <button type="submit" class="btn btn-sm btn-primary text-nowrap">
+                <i class="bi bi-check2"></i> Update Limit
+            </button>
+        </form>
+        @endif
+        @if(auth()->user()->isCenterCoordinator())
+        <a href="{{ route('batches.create') }}" class="btn-primary-custom">
+            <i class="bi bi-plus-lg"></i> Create Batch
+        </a>
+        @endif
+    </div>
 </div>
+@error('max_capacity')
+<div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ $message }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+@enderror
 
 <div class="card mb-3">
     <div class="card-body py-2">
@@ -76,6 +102,15 @@
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-outline-primary btn-sm-action" title="Mark Complete" onclick="confirmSwal(event, 'Mark this batch as completed?', this)">
                                             <i class="bi bi-check2-all"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                                @if(auth()->user()->isDistrictAdmin())
+                                    <form method="POST" action="{{ route('batches.destroy', $batch) }}" onsubmit="confirmSwal(event, 'Are you sure you want to permanently delete this batch? Once deleted, this record cannot be retrieved back.', this)">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-sm-action" title="Delete Permanently">
+                                            <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
                                 @endif

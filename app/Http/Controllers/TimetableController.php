@@ -5,24 +5,32 @@ namespace App\Http\Controllers;
 use App\Models\Timetable;
 use App\Models\Batch;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class TimetableController extends Controller
 {
     public function index(Request $request)
     {
-        // For Coordinator, only show their center's batches and timetables
-        // For District Admin, they can filter by center/batch to view calendar
-        
+        // For Coordinator, only show their center's active batches and timetables
+        // For District Admin, show active batches and timetables
         $user = auth()->user();
-        
+
         if ($user->isCenterCoordinator()) {
             $center_id = $user->center_id;
-            $batches = Batch::where('center_id', $center_id)->get();
-            $timetables = Timetable::where('center_id', $center_id)->get();
+            $batches = Batch::with('course')
+                ->where('center_id', $center_id)
+                ->where('is_deleted', 0)
+                ->where('status', 'active')
+                ->orderBy('batch_name')
+                ->get();
+            $timetables = Timetable::with('batch')->where('center_id', $center_id)->get();
         } else {
-            // Admin logic
-            $batches = Batch::all();
-            $timetables = Timetable::all();
+            $batches = Batch::with('course')
+                ->where('is_deleted', 0)
+                ->where('status', 'active')
+                ->orderBy('batch_name')
+                ->get();
+            $timetables = Timetable::with('batch')->get();
         }
 
         return view('timetables.index', compact('batches', 'timetables'));
@@ -30,27 +38,47 @@ class TimetableController extends Controller
 
     public function store(Request $request)
     {
-        // Validation logic for creating a draft
-        
         $user = auth()->user();
-        
+
         $data = $request->validate([
-            'batch_id' => 'required|exists:batches,id',
-            'date' => 'required|date',
+            'batch_id'      => 'required|exists:batches,id',
+            'date'          => 'required|date',
             'topic_details' => 'required|string|max:255',
-            'start_time' => 'required|date_format:H:i',
-            'end_time' => 'required|date_format:H:i|after:start_time',
-            'mode' => 'required|in:Offline,Online',
-            'meeting_link' => 'nullable|url'
+            'start_time'    => 'required|date_format:H:i',
+            'end_time'      => 'required|date_format:H:i|after:start_time',
+            'mode'          => 'required|in:Offline,Online',
+            'meeting_link'  => 'nullable|required_if:mode,Online|url',
+        ], [
+            'meeting_link.required_if' => 'The meeting link is compulsory when the session mode is Online.',
         ]);
 
-        $batch = Batch::findOrFail($request->batch_id);
-        if ($request->date < $batch->start_date->format('Y-m-d') || $request->date > $batch->end_date->format('Y-m-d')) {
-            return back()->withErrors(['date' => "The date must be within the batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')})."])->withInput();
+        $batch = Batch::where('id', $request->batch_id)
+            ->where('is_deleted', 0)
+            ->first();
+
+        if (! $batch || ($user->isCenterCoordinator() && (int) $batch->center_id !== (int) $user->center_id)) {
+            throw ValidationException::withMessages([
+                'batch_id' => 'Invalid batch selected.',
+            ]);
+        }
+
+        if (! $batch->isActive()) {
+            throw ValidationException::withMessages([
+                'batch_id' => 'Only activated batches are allowed. Draft or non-active batches cannot have timetable sessions.',
+            ]);
+        }
+
+        $startDate = $batch->start_date->format('Y-m-d');
+        $endDate   = $batch->end_date->format('Y-m-d');
+
+        if ($request->date < $startDate || $request->date > $endDate) {
+            throw ValidationException::withMessages([
+                'date' => "The date must be within the selected batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')}).",
+            ]);
         }
 
         $data['center_id'] = $user->center_id;
-        $data['status'] = 'Draft';
+        $data['status']    = 'Draft';
 
         // Overlap check
         $overlapping = Timetable::where('center_id', $user->center_id)
@@ -62,8 +90,8 @@ class TimetableController extends Controller
             ->exists();
 
         if ($overlapping) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'modal_error' => 'The selected time slot overlaps with an existing session at your center. Please choose a different time.'
+            throw ValidationException::withMessages([
+                'modal_error' => 'The selected time slot overlaps with an existing session at your center. Please choose a different time.',
             ]);
         }
 
@@ -79,17 +107,31 @@ class TimetableController extends Controller
         }
 
         $data = $request->validate([
-            'date' => 'required|date',
+            'date'          => 'required|date',
             'topic_details' => 'required|string|max:255',
-            'start_time' => 'required|date_format:H:i',
-            'end_time' => 'required|date_format:H:i|after:start_time',
-            'mode' => 'required|in:Offline,Online',
-            'meeting_link' => 'nullable|url'
+            'start_time'    => 'required|date_format:H:i',
+            'end_time'      => 'required|date_format:H:i|after:start_time',
+            'mode'          => 'required|in:Offline,Online',
+            'meeting_link'  => 'nullable|required_if:mode,Online|url',
+        ], [
+            'meeting_link.required_if' => 'The meeting link is compulsory when the session mode is Online.',
         ]);
 
         $batch = $timetable->batch;
-        if ($request->date < $batch->start_date->format('Y-m-d') || $request->date > $batch->end_date->format('Y-m-d')) {
-            return back()->withErrors(['date' => "The date must be within the batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')})."])->withInput();
+
+        if (! $batch || ! $batch->isActive()) {
+            throw ValidationException::withMessages([
+                'modal_error' => 'Timetable sessions can only be updated for active batches.',
+            ]);
+        }
+
+        $startDate = $batch->start_date->format('Y-m-d');
+        $endDate   = $batch->end_date->format('Y-m-d');
+
+        if ($request->date < $startDate || $request->date > $endDate) {
+            throw ValidationException::withMessages([
+                'date' => "The date must be within the batch schedule ({$batch->start_date->format('d M Y')} to {$batch->end_date->format('d M Y')}).",
+            ]);
         }
 
         // Overlap check
@@ -103,8 +145,8 @@ class TimetableController extends Controller
             ->exists();
 
         if ($overlapping) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'modal_error' => 'The selected time slot overlaps with an existing session at your center. Please choose a different time.'
+            throw ValidationException::withMessages([
+                'modal_error' => 'The selected time slot overlaps with an existing session at your center. Please choose a different time.',
             ]);
         }
 
@@ -143,20 +185,34 @@ class TimetableController extends Controller
     {
         $request->validate([
             'batch_id' => 'required|exists:batches,id',
-            'file' => 'required|mimes:csv,txt'
+            'file'     => 'required|mimes:csv,txt',
         ]);
 
-        $user = auth()->user();
-        $batch_id = $request->batch_id;
+        $user      = auth()->user();
+        $batch_id  = $request->batch_id;
         $center_id = $user->center_id;
 
-        $file = $request->file('file');
+        $batch = Batch::where('id', $batch_id)
+            ->where('is_deleted', 0)
+            ->first();
+
+        if (! $batch || ($user->isCenterCoordinator() && (int) $batch->center_id !== (int) $center_id)) {
+            throw ValidationException::withMessages([
+                'batch_id' => 'Invalid batch selected.',
+            ]);
+        }
+
+        if (! $batch->isActive()) {
+            throw ValidationException::withMessages([
+                'batch_id' => 'Only activated batches are allowed. Draft batches cannot have timetable sessions.',
+            ]);
+        }
+
+        $file   = $request->file('file');
         $handle = fopen($file->getRealPath(), 'r');
         $header = true;
-        
-        $count = 0;
 
-        $batch = Batch::findOrFail($batch_id);
+        $count   = 0;
         $skipped = 0;
 
         while (($row = fgetcsv($handle, 1000, ',')) !== false) {
@@ -166,19 +222,19 @@ class TimetableController extends Controller
             }
 
             if (count($row) < 5 || empty($row[0])) continue;
-            
+
             $date = date('Y-m-d', strtotime($row[0]));
-            
+
             // Check if date is within batch bounds
             if ($date < $batch->start_date->format('Y-m-d') || $date > $batch->end_date->format('Y-m-d')) {
                 $skipped++;
                 continue;
             }
-            
+
             // Check for overlap
             $start_time = date('H:i', strtotime($row[2]));
-            $end_time = date('H:i', strtotime($row[3]));
-            
+            $end_time   = date('H:i', strtotime($row[3]));
+
             $overlapping = Timetable::where('center_id', $center_id)
                 ->where('date', $date)
                 ->where(function ($query) use ($start_time, $end_time) {
@@ -186,29 +242,35 @@ class TimetableController extends Controller
                           ->where('end_time', '>', $start_time);
                 })
                 ->exists();
-                
+
             if ($overlapping) {
                 $skipped++;
                 continue;
             }
-            
+
             $mode = ucfirst(strtolower($row[4]));
             if (!in_array($mode, ['Offline', 'Online'])) {
                 $mode = 'Offline';
             }
 
+            $meetingLink = isset($row[5]) ? trim($row[5]) : null;
+            if ($mode === 'Online' && (empty($meetingLink) || !filter_var($meetingLink, FILTER_VALIDATE_URL))) {
+                $skipped++;
+                continue;
+            }
+
             Timetable::create([
-                'batch_id' => $batch_id,
-                'center_id' => $center_id,
-                'date' => $date,
+                'batch_id'      => $batch_id,
+                'center_id'     => $center_id,
+                'date'          => $date,
                 'topic_details' => $row[1],
-                'start_time' => $start_time,
-                'end_time' => $end_time,
-                'mode' => $mode,
-                'meeting_link' => $row[5] ?? null,
-                'status' => 'Draft'
+                'start_time'    => $start_time,
+                'end_time'      => $end_time,
+                'mode'          => $mode,
+                'meeting_link'  => $meetingLink ?: null,
+                'status'        => 'Draft',
             ]);
-            
+
             $count++;
         }
         fclose($handle);
@@ -228,14 +290,14 @@ class TimetableController extends Controller
         }
 
         $timetable->update(['status' => 'Submitted']);
-        
+
         $approval = \App\Models\ApprovalRequest::create([
-            'center_id' => $timetable->center_id,
-            'type' => 'timetable',
+            'center_id'    => $timetable->center_id,
+            'type'         => 'timetable',
             'reference_id' => $timetable->id,
-            'status' => 'Pending'
+            'status'       => 'Pending',
         ]);
-        
+
         \App\Services\NotificationService::notifyDistrictAdmins(
             'New Timetable Submitted',
             "Center {$timetable->center->center_name} has submitted a timetable session for approval.",
@@ -252,7 +314,7 @@ class TimetableController extends Controller
         if ($timetable->center_id !== auth()->user()->center_id) {
             abort(403);
         }
-        
+
         if ($timetable->status !== 'Submitted' && $timetable->status !== 'Approved') {
             return back()->with('error', 'You can only request edit access for submitted or approved sessions.');
         }
@@ -266,12 +328,12 @@ class TimetableController extends Controller
         if ($existingRequest) {
             return back()->with('error', 'An edit request is already pending for this timetable.');
         }
-        
+
         $approval = \App\Models\ApprovalRequest::create([
             'center_id'    => $timetable->center_id,
-            'type'         => 'timetable_edit',   // distinct from initial submission
+            'type'         => 'timetable_edit',
             'reference_id' => $timetable->id,
-            'status'       => 'Pending'
+            'status'       => 'Pending',
         ]);
 
         \App\Services\NotificationService::notifyDistrictAdmins(
@@ -281,13 +343,12 @@ class TimetableController extends Controller
             'approval',
             $approval->id
         );
-        
+
         return back()->with('success', 'Edit request sent to District Admin.');
     }
 
     public function approve(Request $request, Timetable $timetable)
     {
-        // Find the matching pending approval to determine the intent
         $approval = \App\Models\ApprovalRequest::where('reference_id', $timetable->id)
             ->whereIn('type', ['timetable', 'timetable_edit'])
             ->where('status', 'Pending')
@@ -295,14 +356,11 @@ class TimetableController extends Controller
             ->first();
 
         if ($approval && $approval->type === 'timetable_edit') {
-            // Edit request approved → unlock the session back to Draft
             $timetable->update(['status' => 'Draft']);
         } else {
-            // Initial submission approved → mark as Approved
             $timetable->update(['status' => 'Approved']);
         }
 
-        // Mark the approval request itself as approved
         if ($approval) {
             $approval->update(['status' => 'Approved']);
         }
@@ -314,7 +372,6 @@ class TimetableController extends Controller
     {
         $request->validate(['remarks' => 'required|string']);
         $timetable->update(['status' => 'Rejected']);
-        // TODO: Store remarks, Notify Coordinator
         return redirect()->back()->with('success', 'Timetable rejected.');
     }
 }

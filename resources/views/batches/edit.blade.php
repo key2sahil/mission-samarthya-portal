@@ -39,14 +39,18 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Start Date <span class="required-star">*</span></label>
-                            <input type="date" name="start_date" class="form-control @error('start_date') is-invalid @enderror"
-                                value="{{ old('start_date', $batch->start_date?->format('Y-m-d')) }}" required>
+                            <input type="date" name="start_date" id="batchEditStartDate" class="form-control @error('start_date') is-invalid @enderror"
+                                value="{{ old('start_date', $batch->start_date?->format('Y-m-d')) }}"
+                                @if(old('end_date', $batch->end_date?->format('Y-m-d'))) max="{{ old('end_date', $batch->end_date?->format('Y-m-d')) }}" @endif
+                                required>
                             @error('start_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">End Date <span class="required-star">*</span></label>
-                            <input type="date" name="end_date" class="form-control @error('end_date') is-invalid @enderror"
-                                value="{{ old('end_date', $batch->end_date?->format('Y-m-d')) }}" required>
+                            <input type="date" name="end_date" id="batchEditEndDate" class="form-control @error('end_date') is-invalid @enderror"
+                                value="{{ old('end_date', $batch->end_date?->format('Y-m-d')) }}"
+                                @if(old('start_date', $batch->start_date?->format('Y-m-d'))) min="{{ old('start_date', $batch->start_date?->format('Y-m-d')) }}" @endif
+                                required>
                             @error('end_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -60,4 +64,59 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startEl = document.getElementById('batchEditStartDate');
+        const endEl   = document.getElementById('batchEditEndDate');
+
+        function syncBatchEditDates(changedInput) {
+            if (!startEl || !endEl) return;
+            const startVal = startEl.value;
+            const endVal   = endEl.value;
+
+            if (startVal) {
+                endEl.min = startVal;
+            } else {
+                endEl.removeAttribute('min');
+            }
+
+            if (endVal) {
+                startEl.max = endVal;
+            } else {
+                startEl.removeAttribute('max');
+            }
+
+            if (startVal && endVal && startVal > endVal) {
+                if (changedInput === startEl) {
+                    startEl.value = '';
+                    endEl.removeAttribute('min');
+                    Swal.fire({
+                        title: 'Invalid Start Date',
+                        text: 'Start Date cannot be higher than the selected End Date.',
+                        icon: 'warning',
+                        confirmButtonColor: '#1a3a6b'
+                    });
+                } else {
+                    endEl.value = '';
+                    startEl.removeAttribute('max');
+                    Swal.fire({
+                        title: 'Invalid End Date',
+                        text: 'End Date cannot be lower than the selected Start Date.',
+                        icon: 'warning',
+                        confirmButtonColor: '#1a3a6b'
+                    });
+                }
+            }
+        }
+
+        if (startEl && endEl) {
+            startEl.addEventListener('change', function() { syncBatchEditDates(startEl); });
+            endEl.addEventListener('change', function() { syncBatchEditDates(endEl); });
+            syncBatchEditDates(null);
+        }
+    });
+</script>
+@endpush
 @endsection

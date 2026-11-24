@@ -27,7 +27,7 @@
                             </div>
                             <div class="text-end">
                                 <span class="badge bg-{{ optional($selectedBatch)->id == $b->id ? 'light text-primary' : 'secondary' }} rounded-pill">
-                                    {{ $b->enrollments_count }}/25
+                                    {{ $b->enrollments_count }}/{{ \App\Models\Batch::getMaxCapacity() }}
                                 </span>
                                 <div style="font-size: 0.7rem;" class="mt-1 text-uppercase text-{{ optional($selectedBatch)->id == $b->id ? 'white-50' : 'muted' }}">{{ $b->status }}</div>
                             </div>
@@ -47,11 +47,15 @@
     <!-- Enrollment Management Column -->
     <div class="col-lg-8">
         @if($selectedBatch)
+            @php
+                $maxBatchCapacity = \App\Models\Batch::getMaxCapacity();
+                $totalEnrolledCount = ($enrollments instanceof \Illuminate\Pagination\LengthAwarePaginator) ? $enrollments->total() : count($enrollments);
+            @endphp
             <!-- Currently Enrolled -->
             <div class="card mb-4 border-success">
                 <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
                     <h6 class="mb-0"><i class="bi bi-people-fill me-2"></i>Enrolled Participants</h6>
-                    <span class="badge bg-white text-success rounded-pill">{{ count($enrollments) }}/25 Enrolled</span>
+                    <span class="badge bg-white text-success rounded-pill">{{ $totalEnrolledCount }}/{{ $maxBatchCapacity }} Enrolled</span>
                 </div>
                 <div class="card-body p-0">
                     @if(count($enrollments) > 0)
@@ -114,7 +118,7 @@
 
             <!-- Available to Enroll -->
             @if($selectedBatch->status === 'draft')
-                @if(count($enrollments) < 25)
+                @if($totalEnrolledCount < $maxBatchCapacity)
                 <div class="card border-primary">
                     <form action="{{ route('enrollments.store') }}" method="POST">
                         @csrf
@@ -174,7 +178,7 @@
                 @else
                 <div class="alert alert-warning mb-0">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    This batch has reached its maximum capacity of 25 participants.
+                    This batch has reached its maximum capacity of {{ $maxBatchCapacity }} participants.
                 </div>
                 @endif
             @else
@@ -201,8 +205,8 @@
         const selectAll = document.getElementById('selectAll');
         const checkboxes = document.querySelectorAll('.participant-checkbox');
         const enrollBtn = document.getElementById('enrollBtn');
-        const currentCount = {{ $selectedBatch ? count($enrollments) : 0 }};
-        const maxCapacity = 25;
+        const currentCount = {{ $selectedBatch ? ($totalEnrolledCount ?? count($enrollments)) : 0 }};
+        const maxCapacity = {{ $selectedBatch ? ($maxBatchCapacity ?? \App\Models\Batch::getMaxCapacity()) : \App\Models\Batch::getMaxCapacity() }};
         
         function updateEnrollBtn() {
             if (!enrollBtn) return;
@@ -213,7 +217,7 @@
             if (currentCount + checkedCount > maxCapacity) {
                 enrollBtn.classList.replace('btn-light', 'btn-danger');
                 enrollBtn.classList.replace('text-primary', 'text-white');
-                enrollBtn.innerHTML = `Over Capacity! (${currentCount + checkedCount}/25)`;
+                enrollBtn.innerHTML = `Over Capacity! (${currentCount + checkedCount}/${maxCapacity})`;
             } else {
                 enrollBtn.classList.replace('btn-danger', 'btn-light');
                 enrollBtn.classList.replace('text-white', 'text-primary');

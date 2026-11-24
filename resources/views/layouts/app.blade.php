@@ -550,7 +550,7 @@
             event.preventDefault();
             Swal.fire({
                 title: 'Confirm Action',
-                text: text,
+                html: String(text).replace(/\n/g, '<br>'),
                 icon: 'warning',
                 showCancelButton: true,
                 confirmButtonColor: '#002050',

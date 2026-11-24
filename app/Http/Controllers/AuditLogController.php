@@ -9,6 +9,14 @@ class AuditLogController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'date_from' => ['nullable', 'date', $request->filled('date_to') ? 'before_or_equal:date_to' : ''],
+            'date_to'   => ['nullable', 'date', $request->filled('date_from') ? 'after_or_equal:date_from' : ''],
+        ], [
+            'date_from.before_or_equal' => 'From Date cannot be higher than the selected To Date.',
+            'date_to.after_or_equal'    => 'To Date cannot be lower than the selected From Date.',
+        ]);
+
         $user = auth()->user();
 
         $query = AuditLog::with('user')->orderByDesc('created_at');

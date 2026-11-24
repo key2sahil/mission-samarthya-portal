@@ -23,6 +23,15 @@
                 </button>
             </form>
         @endif
+        @if(auth()->user()->isDistrictAdmin())
+            <form method="POST" action="{{ route('batches.destroy', $batch) }}" onsubmit="confirmSwal(event, 'Are you sure you want to permanently delete this batch? Once deleted, this record cannot be retrieved back.', this)">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i> Delete Permanently
+                </button>
+            </form>
+        @endif
     </div>
 </div>
 
@@ -39,7 +48,7 @@
                     <tr><th class="text-muted">Center</th><td>{{ $batch->center?->center_name }}</td></tr>
                     <tr><th class="text-muted">Start Date</th><td>{{ $batch->start_date?->format('d M Y') }}</td></tr>
                     <tr><th class="text-muted">End Date</th><td>{{ $batch->end_date?->format('d M Y') }}</td></tr>
-                    <tr><th class="text-muted">Capacity</th><td>25 Participants (Fixed)</td></tr>
+                    <tr><th class="text-muted">Capacity</th><td>{{ \App\Models\Batch::getMaxCapacity() }} Participants (Max)</td></tr>
                     <tr><th class="text-muted">Created By</th><td>{{ $batch->createdBy?->name ?? '—' }}</td></tr>
                     <tr><th class="text-muted">Created On</th><td>{{ $batch->created_at->format('d M Y') }}</td></tr>
                 </table>

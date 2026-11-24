@@ -7,9 +7,20 @@
         <h1><i class="bi bi-person me-2"></i>{{ $user->name }}</h1>
         <p><a href="{{ route('users.index') }}" class="text-muted">User Management</a> / Details</p>
     </div>
-    <a href="{{ route('users.edit', $user) }}" class="btn-primary-custom">
-        <i class="bi bi-pencil"></i> Edit
-    </a>
+    <div class="d-flex gap-2">
+        <a href="{{ route('users.edit', $user) }}" class="btn-primary-custom">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+        @if((int) $user->id !== (int) auth()->id() && auth()->user()->isDistrictAdmin())
+            <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return handleUserSelfCheck(event, {{ $user->id }}, 'Are you sure you want to permanently delete this user? Once deleted, this record cannot be retrieved back.', this)">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash"></i> Delete Permanently
+                </button>
+            </form>
+        @endif
+    </div>
 </div>
 
 <div class="row g-3">
@@ -63,4 +74,23 @@
         @endif
     </div>
 </div>
+
+@push('scripts')
+<script>
+    function handleUserSelfCheck(event, targetUserId, confirmMessage, formElement) {
+        if (Number(targetUserId) === {{ (int) auth()->id() }}) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Action Not Allowed',
+                text: 'You cannot activate, deactivate, or delete your own account.',
+                icon: 'error',
+                confirmButtonColor: '#002050'
+            });
+            return false;
+        }
+        confirmSwal(event, confirmMessage, formElement);
+        return false;
+    }
+</script>
+@endpush
 @endsection

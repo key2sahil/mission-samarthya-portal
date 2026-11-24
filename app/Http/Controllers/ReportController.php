@@ -25,6 +25,14 @@ class ReportController extends Controller
 
     public function exportAttendance(Request $request)
     {
+        $request->validate([
+            'date_from' => ['nullable', 'date', $request->filled('date_to') ? 'before_or_equal:date_to' : ''],
+            'date_to'   => ['nullable', 'date', $request->filled('date_from') ? 'after_or_equal:date_from' : ''],
+        ], [
+            'date_from.before_or_equal' => 'From Date cannot be higher than the selected To Date.',
+            'date_to.after_or_equal'    => 'To Date cannot be lower than the selected From Date.',
+        ]);
+
         $query = Attendance::with(['batch.center', 'batch.course', 'timetable']);
 
         if ($request->filled('center_id')) {
@@ -171,6 +179,14 @@ class ReportController extends Controller
 
     public function exportAudit(Request $request)
     {
+        $request->validate([
+            'date_from' => ['nullable', 'date', $request->filled('date_to') ? 'before_or_equal:date_to' : ''],
+            'date_to'   => ['nullable', 'date', $request->filled('date_from') ? 'after_or_equal:date_from' : ''],
+        ], [
+            'date_from.before_or_equal' => 'From Date cannot be higher than the selected To Date.',
+            'date_to.after_or_equal'    => 'To Date cannot be lower than the selected From Date.',
+        ]);
+
         $query = AuditLog::with('user');
 
         if ($request->filled('module')) {

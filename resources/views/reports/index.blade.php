@@ -22,7 +22,7 @@
                 </div>
                 <p class="text-muted small mb-4">Export detailed daily attendance logs, filtered by center, batch, and date range.</p>
                 
-                <form action="{{ route('reports.attendance') }}" method="GET" target="_blank">
+                <form action="{{ route('reports.attendance') }}" method="GET" target="_blank" class="report-date-range-form">
                     <div class="mb-2">
                         <select class="form-select form-select-sm" name="center_id">
                             <option value="">All Centers</option>
@@ -32,8 +32,14 @@
                         </select>
                     </div>
                     <div class="row g-2 mb-3">
-                        <div class="col-6"><input type="date" class="form-control form-control-sm" name="date_from" placeholder="From"></div>
-                        <div class="col-6"><input type="date" class="form-control form-control-sm" name="date_to" placeholder="To"></div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">From Date</label>
+                            <input type="date" class="form-control form-control-sm report-date-from" name="date_from" placeholder="From">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">To Date</label>
+                            <input type="date" class="form-control form-control-sm report-date-to" name="date_to" placeholder="To">
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-download me-2"></i>Export CSV</button>
                 </form>
@@ -123,7 +129,7 @@
                 </div>
                 <p class="text-muted small mb-4">Export system-wide audit trails detailing user activity, data modifications, and timestamps.</p>
                 
-                <form action="{{ route('reports.audit') }}" method="GET" target="_blank">
+                <form action="{{ route('reports.audit') }}" method="GET" target="_blank" class="report-date-range-form">
                     <div class="mb-2">
                         <select class="form-select form-select-sm" name="module">
                             <option value="">All Modules</option>
@@ -135,8 +141,14 @@
                         </select>
                     </div>
                     <div class="row g-2 mb-3">
-                        <div class="col-6"><input type="date" class="form-control form-control-sm" name="date_from" placeholder="From"></div>
-                        <div class="col-6"><input type="date" class="form-control form-control-sm" name="date_to" placeholder="To"></div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">From Date</label>
+                            <input type="date" class="form-control form-control-sm report-date-from" name="date_from" placeholder="From">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">To Date</label>
+                            <input type="date" class="form-control form-control-sm report-date-to" name="date_to" placeholder="To">
+                        </div>
                     </div>
                     <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-download me-2"></i>Export CSV</button>
                 </form>
@@ -144,4 +156,84 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.report-date-range-form').forEach(function(form) {
+            const dateFromEl = form.querySelector('.report-date-from');
+            const dateToEl   = form.querySelector('.report-date-to');
+            if (!dateFromEl || !dateToEl) return;
+
+            function syncReportDateRange(changedInput) {
+                const fromVal = dateFromEl.value;
+                const toVal   = dateToEl.value;
+
+                if (fromVal) {
+                    dateToEl.min = fromVal;
+                } else {
+                    dateToEl.removeAttribute('min');
+                }
+
+                if (toVal) {
+                    dateFromEl.max = toVal;
+                } else {
+                    dateFromEl.removeAttribute('max');
+                }
+
+                dateFromEl.setCustomValidity('');
+                dateToEl.setCustomValidity('');
+
+                if (fromVal && toVal && fromVal > toVal) {
+                    if (changedInput === dateFromEl) {
+                        dateFromEl.value = '';
+                        dateToEl.removeAttribute('min');
+                        Swal.fire({
+                            title: 'Invalid From Date',
+                            text: 'From Date cannot be higher than the selected To Date.',
+                            icon: 'warning',
+                            confirmButtonColor: '#1a3a6b'
+                        });
+                    } else {
+                        dateToEl.value = '';
+                        dateFromEl.removeAttribute('max');
+                        Swal.fire({
+                            title: 'Invalid To Date',
+                            text: 'To Date cannot be lower than the selected From Date.',
+                            icon: 'warning',
+                            confirmButtonColor: '#1a3a6b'
+                        });
+                    }
+                    return false;
+                }
+
+                return true;
+            }
+
+            dateFromEl.addEventListener('change', function() {
+                syncReportDateRange(dateFromEl);
+            });
+
+            dateToEl.addEventListener('change', function() {
+                syncReportDateRange(dateToEl);
+            });
+
+            form.addEventListener('submit', function(e) {
+                if (dateFromEl.value && dateToEl.value && dateFromEl.value > dateToEl.value) {
+                    e.preventDefault();
+                    Swal.fire({
+                        title: 'Invalid Date Range',
+                        text: 'From Date cannot be higher than To Date, and To Date cannot be lower than From Date.',
+                        icon: 'error',
+                        confirmButtonColor: '#1a3a6b'
+                    });
+                    return false;
+                }
+            });
+
+            syncReportDateRange(null);
+        });
+    });
+</script>
+@endpush
 @endsection

@@ -46,21 +46,22 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label">Start Date <span class="required-star">*</span></label>
-                            <input type="date" name="start_date" class="form-control @error('start_date') is-invalid @enderror"
-                                value="{{ old('start_date') }}" min="{{ now()->format('Y-m-d') }}" required>
+                            <input type="date" name="start_date" id="batchStartDate" class="form-control @error('start_date') is-invalid @enderror"
+                                value="{{ old('start_date') }}" min="{{ now()->format('Y-m-d') }}"
+                                @if(old('end_date')) max="{{ old('end_date') }}" @endif required>
                             @error('start_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label">End Date <span class="required-star">*</span></label>
-                            <input type="date" name="end_date" class="form-control @error('end_date') is-invalid @enderror"
-                                value="{{ old('end_date') }}" required>
+                            <input type="date" name="end_date" id="batchEndDate" class="form-control @error('end_date') is-invalid @enderror"
+                                value="{{ old('end_date') }}" min="{{ old('start_date', now()->format('Y-m-d')) }}" required>
                             @error('end_date')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                     </div>
 
                     <div class="alert alert-info small">
                         <i class="bi bi-info-circle me-1"></i>
-                        Batch capacity is fixed at <strong>25 participants</strong> as per Mission Samarthya guidelines.
+                        Maximum batch capacity is currently set to <strong>{{ \App\Models\Batch::getMaxCapacity() }} participants</strong> as configured by the District Admin.
                     </div>
 
                     <div class="d-flex gap-2">
@@ -73,4 +74,55 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startEl = document.getElementById('batchStartDate');
+        const endEl   = document.getElementById('batchEndDate');
+        const today   = '{{ now()->format("Y-m-d") }}';
+
+        function syncBatchDates(changedInput) {
+            if (!startEl || !endEl) return;
+            const startVal = startEl.value;
+            const endVal   = endEl.value;
+
+            endEl.min = startVal ? startVal : today;
+            if (endVal) {
+                startEl.max = endVal;
+            } else {
+                startEl.removeAttribute('max');
+            }
+
+            if (startVal && endVal && startVal > endVal) {
+                if (changedInput === startEl) {
+                    startEl.value = '';
+                    endEl.min = today;
+                    Swal.fire({
+                        title: 'Invalid Start Date',
+                        text: 'Start Date cannot be higher than the selected End Date.',
+                        icon: 'warning',
+                        confirmButtonColor: '#1a3a6b'
+                    });
+                } else {
+                    endEl.value = '';
+                    startEl.removeAttribute('max');
+                    Swal.fire({
+                        title: 'Invalid End Date',
+                        text: 'End Date cannot be lower than the selected Start Date.',
+                        icon: 'warning',
+                        confirmButtonColor: '#1a3a6b'
+                    });
+                }
+            }
+        }
+
+        if (startEl && endEl) {
+            startEl.addEventListener('change', function() { syncBatchDates(startEl); });
+            endEl.addEventListener('change', function() { syncBatchDates(endEl); });
+            syncBatchDates(null);
+        }
+    });
+</script>
+@endpush
 @endsection

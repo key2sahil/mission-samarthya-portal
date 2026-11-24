@@ -19,7 +19,7 @@ class BatchService
                 'batch_name' => $data['batch_name'],
                 'start_date' => $data['start_date'],
                 'end_date'   => $data['end_date'],
-                'capacity'   => 25, // Always fixed at 25
+                'capacity'   => Batch::getMaxCapacity(),
                 'status'     => 'draft',
             ]);
 
@@ -132,5 +132,40 @@ class BatchService
             $batch->id,
             'Batch'
         );
+    }
+
+    public function permanentDelete(Batch $batch): void
+    {
+        DB::transaction(function () use ($batch) {
+            $batchName = $batch->batch_name;
+            $batchId   = $batch->id;
+
+            // Remove any stored attendance photos for this batch
+            $attendances = \App\Models\Attendance::where('batch_id', $batchId)->get();
+            foreach ($attendances as $attendance) {
+                if ($attendance->photograph_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($attendance->photograph_path)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($attendance->photograph_path);
+                }
+            }
+
+            // Delete approval requests linked to timetables of this batch
+            $timetableIds = $batch->timetables()->pluck('id');
+            if ($timetableIds->isNotEmpty()) {
+                \App\Models\ApprovalRequest::whereIn('type', ['timetable', 'timetable_edit'])
+                    ->whereIn('reference_id', $timetableIds)
+                    ->delete();
+            }
+
+            // Permanently delete batch (cascades enrollments, timetables, attendances)
+            $batch->delete();
+
+            AuditService::log(
+                'Batch Management',
+                'Batch Permanently Deleted',
+                "Permanently deleted batch '{$batchName}'",
+                $batchId,
+                'Batch'
+            );
+        });
     }
 }

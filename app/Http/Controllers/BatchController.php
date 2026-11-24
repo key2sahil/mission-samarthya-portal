@@ -117,6 +117,45 @@ class BatchController extends Controller
         return back()->with('success', "Batch '{$batch->batch_name}' has been activated.");
     }
 
+    public function destroy(Batch $batch)
+    {
+        if (! auth()->user()->isDistrictAdmin()) {
+            abort(403, 'Only District Admins can permanently delete batches.');
+        }
+
+        $batchName = $batch->batch_name;
+        $this->batchService->permanentDelete($batch);
+
+        return redirect()->route('batches.index')
+            ->with('success', "Batch '{$batchName}' has been permanently deleted from the database.");
+    }
+
+    public function updateMaxCapacity(Request $request)
+    {
+        if (! auth()->user()->isDistrictAdmin()) {
+            abort(403, 'Only District Admins can change the maximum batch capacity.');
+        }
+
+        $validated = $request->validate([
+            'max_capacity' => ['required', 'integer', 'min:' . Batch::MIN_MAX_CAPACITY],
+        ], [
+            'max_capacity.min' => 'The maximum allowed participants per batch must be at least ' . Batch::MIN_MAX_CAPACITY . '.',
+        ]);
+
+        $newLimit = (int) $validated['max_capacity'];
+        Batch::setMaxCapacity($newLimit);
+
+        \App\Services\AuditService::log(
+            'Batch Management',
+            'Max Batch Capacity Updated',
+            "Updated maximum allowed participants per batch to {$newLimit}",
+            null,
+            'Batch'
+        );
+
+        return back()->with('success', "Maximum allowed participants per batch has been updated to {$newLimit}.");
+    }
+
     public function complete(Batch $batch)
     {
         $this->authorizeCenter($batch);

@@ -73,15 +73,20 @@ class UserController extends Controller
 
     public function activate(User $user)
     {
+        if ((int) $user->id === (int) auth()->id()) {
+            return back()->with('error', 'You cannot activate your own account.');
+        }
+
         $this->userService->activate($user);
         return back()->with('success', "User '{$user->name}' has been activated.");
     }
 
     public function deactivate(User $user)
     {
-        if ($user->id === auth()->id()) {
+        if ((int) $user->id === (int) auth()->id()) {
             return back()->with('error', 'You cannot deactivate your own account.');
         }
+
         $this->userService->deactivate($user);
         return back()->with('success', "User '{$user->name}' has been deactivated.");
     }
@@ -101,5 +106,18 @@ class UserController extends Controller
     {
         $user->load('center', 'coordinatorProfile');
         return view('users.show', compact('user'));
+    }
+
+    public function destroy(User $user)
+    {
+        if ((int) $user->id === (int) auth()->id()) {
+            return back()->with('error', 'You cannot delete your own account.');
+        }
+
+        $name = $user->name;
+        $this->userService->permanentDelete($user);
+
+        return redirect()->route('users.index')
+            ->with('success', "User '{$name}' has been permanently deleted from the database.");
     }
 }

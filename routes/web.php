@@ -90,8 +90,10 @@ Route::middleware(['auth'])->group(function () {
         });
 
         // Batches
+        Route::post('/batches/max-capacity', [BatchController::class, 'updateMaxCapacity'])->name('batches.update-max-capacity')->middleware('role:district_admin');
         Route::resource('batches', BatchController::class)->except(['destroy']);
         Route::post('/batches/{batch}/activate', [BatchController::class, 'activate'])->name('batches.activate');
+        Route::delete('/batches/{batch}', [BatchController::class, 'destroy'])->name('batches.destroy')->middleware('role:district_admin');
         Route::post('/batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
 
         // Notifications API (Polling)
@@ -152,6 +154,8 @@ Route::middleware(['auth'])->group(function () {
         // Attendance
         Route::prefix('attendance')->name('attendance.')->group(function () {
             Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::get('/export/excel', [AttendanceController::class, 'exportExcel'])->name('export.excel');
+            Route::get('/export/pdf', [AttendanceController::class, 'exportPdf'])->name('export.pdf');
             Route::get('/select-session', [AttendanceController::class, 'selectSession'])->name('select-session');
             Route::get('/create/{timetable}', [AttendanceController::class, 'create'])->name('create');
             Route::post('/', [AttendanceController::class, 'store'])->name('store');
@@ -164,7 +168,7 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware(['role:district_admin'])->group(function () {
 
             // User Management
-            Route::resource('users', UserController::class)->except(['destroy']);
+            Route::resource('users', UserController::class);
             Route::post('/users/{user}/activate', [UserController::class, 'activate'])->name('users.activate');
             Route::post('/users/{user}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
             Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');

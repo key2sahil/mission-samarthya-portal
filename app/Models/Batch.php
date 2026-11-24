@@ -101,4 +101,45 @@ class Batch extends Model
     {
         return $this->status === 'completed';
     }
+
+    public const DEFAULT_MAX_CAPACITY = 100;
+    public const MIN_MAX_CAPACITY = 25;
+
+    /**
+     * Get the current maximum allowed participants per batch (default 100, min 25).
+     */
+    public static function getMaxCapacity(): int
+    {
+        try {
+            $path = storage_path('app/batch_settings.json');
+            if (file_exists($path)) {
+                $data = json_decode(file_get_contents($path), true);
+                if (isset($data['max_batch_capacity']) && (int) $data['max_batch_capacity'] >= self::MIN_MAX_CAPACITY) {
+                    return (int) $data['max_batch_capacity'];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Fallback to default
+        }
+
+        return self::DEFAULT_MAX_CAPACITY;
+    }
+
+    /**
+     * Update the maximum allowed participants per batch and sync non-completed batches.
+     */
+    public static function setMaxCapacity(int $capacity): void
+    {
+        $capacity = max(self::MIN_MAX_CAPACITY, $capacity);
+
+        $path = storage_path('app/batch_settings.json');
+        file_put_contents($path, json_encode([
+            'max_batch_capacity' => $capacity,
+            'updated_at'         => now()->toIso8601String(),
+        ], JSON_PRETTY_PRINT));
+
+        // Update existing non-completed batches to reflect the new max limit
+        static::whereIn('status', ['draft', 'active', 'due_for_completion'])
+            ->update(['capacity' => $capacity]);
+    }
 }

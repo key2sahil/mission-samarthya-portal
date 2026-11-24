@@ -164,12 +164,29 @@
             submitBtn.disabled = true;
         });
 
-        // Form Submit check
-        document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+        // Form Submit check with confirmation alert showing count of present marked
+        const attendanceForm = document.getElementById('attendanceForm');
+        attendanceForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
             if (!photoDataInput.value) {
-                e.preventDefault();
-                alert("Please capture a live group photograph before submitting.");
+                Swal.fire({
+                    title: 'Photo Required',
+                    text: 'Please capture a live group photograph before submitting.',
+                    icon: 'warning',
+                    confirmButtonColor: '#002050'
+                });
+                return;
             }
+
+            const presentCount = document.querySelectorAll('.attendance-checkbox:checked').length;
+            const absentCount = totalParticipants - presentCount;
+
+            confirmSwal(
+                e,
+                `Are you sure you want to submit attendance<br/> with ${presentCount} Present (${absentCount} Absent out of ${totalParticipants} enrolled)?`,
+                attendanceForm
+            );
         });
         
         // Attendance Checkbox Logic

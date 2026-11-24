@@ -127,6 +127,10 @@ class UserService
      */
     public function activate(User $user): void
     {
+        if (auth()->check() && (int) $user->id === (int) auth()->id()) {
+            throw new \InvalidArgumentException('You cannot activate your own account.');
+        }
+
         $user->update(['status' => 'active']);
 
         NotificationService::send(
@@ -151,6 +155,10 @@ class UserService
      */
     public function deactivate(User $user): void
     {
+        if (auth()->check() && (int) $user->id === (int) auth()->id()) {
+            throw new \InvalidArgumentException('You cannot deactivate your own account.');
+        }
+
         $user->update(['status' => 'inactive']);
 
         NotificationService::send(
@@ -234,6 +242,48 @@ class UserService
                 'Coordinator Replaced',
                 "Coordinator replaced at center ID {$user->center_id}. New user: '{$newData['name']}'",
                 $user->id,
+                'User'
+            );
+        });
+    }
+
+    /**
+     * Permanently delete a user from the database.
+     */
+    public function permanentDelete(User $user): void
+    {
+        if (auth()->check() && (int) $user->id === (int) auth()->id()) {
+            throw new \InvalidArgumentException('You cannot delete your own account.');
+        }
+
+        DB::transaction(function () use ($user) {
+            $userName = $user->name;
+            $userId   = $user->id;
+            $userRole = $user->getRoleLabel();
+
+            // Unassign coordinator from any center
+            \App\Models\Center::where('coordinator_id', $userId)
+                ->update(['coordinator_id' => null, 'updated_by' => auth()->id()]);
+
+            // Delete coordinator profile & photograph if present
+            if ($user->coordinatorProfile) {
+                if ($user->coordinatorProfile->photograph && \Illuminate\Support\Facades\Storage::disk('public')->exists($user->coordinatorProfile->photograph)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($user->coordinatorProfile->photograph);
+                }
+                $user->coordinatorProfile->delete();
+            }
+
+            // Delete notifications for this user
+            \App\Models\Notification::where('user_id', $userId)->delete();
+
+            // Permanently remove from database
+            $user->delete();
+
+            AuditService::log(
+                'User Management',
+                'User Permanently Deleted',
+                "Permanently deleted user '{$userName}' ({$userRole})",
+                $userId,
                 'User'
             );
         });

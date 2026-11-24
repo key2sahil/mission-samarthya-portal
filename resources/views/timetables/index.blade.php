@@ -54,6 +54,11 @@
                                         <strong>{{ \Carbon\Carbon::parse($t->date)->format('d M') }}</strong>
                                         <span class="text-muted" style="font-size: 0.75rem;">({{ \Carbon\Carbon::parse($t->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($t->end_time)->format('h:i A') }})</span><br>
                                         <small>{{ $t->topic_details }}</small>
+                                        @if($t->meeting_link)
+                                            <br><a href="{{ $t->meeting_link }}" target="_blank" rel="noopener noreferrer" class="small text-primary text-decoration-none">
+                                                <i class="bi bi-link-45deg"></i> Meeting Link
+                                            </a>
+                                        @endif
                                     </td>
                                     <td>
                                         <span class="badge bg-{{ $t->status === 'Approved' ? 'success' : ($t->status === 'Submitted' ? 'info' : ($t->status === 'Rejected' ? 'danger' : 'secondary')) }}"
@@ -86,9 +91,17 @@
                                                 </form>
 
                                                 <!-- Edit Modal -->
+                                                @php
+                                                    $editMinDate = $t->batch?->start_date?->format('Y-m-d');
+                                                    $editMaxDate = $t->batch?->end_date?->format('Y-m-d');
+                                                    $editRangeLabel = ($t->batch && $t->batch->start_date && $t->batch->end_date)
+                                                        ? $t->batch->start_date->format('d M Y') . ' to ' . $t->batch->end_date->format('d M Y')
+                                                        : '';
+                                                @endphp
                                                 <div class="modal fade text-start" id="editTimetableModal{{ $t->id }}" tabindex="-1">
                                                     <div class="modal-dialog">
-                                                        <form action="{{ route('timetables.update', $t->id) }}" method="POST" class="modal-content">
+                                                        <form action="{{ route('timetables.update', $t->id) }}" method="POST" class="modal-content timetable-edit-form"
+                                                            data-min-date="{{ $editMinDate }}" data-max-date="{{ $editMaxDate }}" data-range-label="{{ $editRangeLabel }}">
                                                             @csrf
                                                             @method('PUT')
                                                             <div class="modal-header">
@@ -98,7 +111,14 @@
                                                             <div class="modal-body">
                                                                 <div class="mb-3">
                                                                     <label class="form-label">Date</label>
-                                                                    <input type="date" name="date" class="form-control" value="{{ $t->date }}" required>
+                                                                    <input type="date" name="date" class="form-control edit-session-date"
+                                                                        value="{{ $t->date }}"
+                                                                        @if($editMinDate) min="{{ $editMinDate }}" @endif
+                                                                        @if($editMaxDate) max="{{ $editMaxDate }}" @endif
+                                                                        required>
+                                                                    @if($editRangeLabel)
+                                                                        <small class="form-text text-muted">Allowed batch schedule: {{ $editRangeLabel }}</small>
+                                                                    @endif
                                                                 </div>
                                                                 <div class="mb-3">
                                                                     <label class="form-label">Topic Details</label>
@@ -116,14 +136,20 @@
                                                                 </div>
                                                                 <div class="mb-3">
                                                                     <label class="form-label">Mode</label>
-                                                                    <select name="mode" class="form-select" required>
+                                                                    <select name="mode" class="form-select session-mode-select" required>
                                                                         <option value="Offline" {{ $t->mode === 'Offline' ? 'selected' : '' }}>Offline</option>
                                                                         <option value="Online" {{ $t->mode === 'Online' ? 'selected' : '' }}>Online</option>
                                                                     </select>
                                                                 </div>
                                                                 <div class="mb-3">
-                                                                    <label class="form-label">Meeting Link (if Online)</label>
-                                                                    <input type="url" name="meeting_link" class="form-control" value="{{ $t->meeting_link }}">
+                                                                    <label class="form-label">
+                                                                        Meeting Link (if Online)
+                                                                        <span class="required-star meeting-link-star" style="{{ $t->mode === 'Online' ? '' : 'display:none;' }}">*</span>
+                                                                    </label>
+                                                                    <input type="url" name="meeting_link" class="form-control session-meeting-link"
+                                                                        value="{{ $t->meeting_link }}"
+                                                                        placeholder="https://meet.google.com/..."
+                                                                        {{ $t->mode === 'Online' ? 'required' : '' }}>
                                                                 </div>
                                                             </div>
                                                             <div class="modal-footer">
@@ -161,7 +187,7 @@
 <!-- Add Timetable Modal -->
 <div class="modal fade" id="addTimetableModal" tabindex="-1">
     <div class="modal-dialog">
-        <form action="{{ route('timetables.store') }}" method="POST" class="modal-content">
+        <form action="{{ route('timetables.store') }}" method="POST" class="modal-content" id="addTimetableForm">
             @csrf
             <div class="modal-header">
                 <h5 class="modal-title">Add Timetable Session</h5>
@@ -179,16 +205,28 @@
                 @endif
                 <div class="mb-3">
                     <label class="form-label">Batch</label>
-                    <select name="batch_id" class="form-select" required>
+                    <select name="batch_id" id="addSessionBatchSelect" class="form-select" required>
                         <option value="">Select Batch</option>
                         @foreach($batches as $batch)
-                            <option value="{{ $batch->id }}">{{ $batch->course->course_name ?? 'Course' }} - {{ $batch->batch_name }}</option>
+                            @if($batch->isActive())
+                                <option value="{{ $batch->id }}"
+                                    data-status="{{ $batch->status }}"
+                                    data-start="{{ $batch->start_date?->format('Y-m-d') }}"
+                                    data-end="{{ $batch->end_date?->format('Y-m-d') }}"
+                                    data-range-label="{{ $batch->start_date?->format('d M Y') }} to {{ $batch->end_date?->format('d M Y') }}">
+                                    {{ $batch->course->course_name ?? 'Course' }} - {{ $batch->batch_name }} ({{ $batch->start_date?->format('d M Y') }} – {{ $batch->end_date?->format('d M Y') }})
+                                </option>
+                            @endif
                         @endforeach
                     </select>
+                    @if($batches->where('status', 'active')->isEmpty())
+                        <small class="form-text text-warning"><i class="bi bi-exclamation-circle me-1"></i>No activated batches available. Please activate a batch first.</small>
+                    @endif
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Date</label>
-                    <input type="date" name="date" class="form-control" required>
+                    <input type="date" name="date" id="addSessionDateInput" class="form-control" disabled required>
+                    <small id="addSessionDateHelp" class="form-text text-muted">Select an active batch first to unlock its allowed date range.</small>
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Topic Details</label>
@@ -206,14 +244,17 @@
                 </div>
                 <div class="mb-3">
                     <label class="form-label">Mode</label>
-                    <select name="mode" class="form-select" required>
+                    <select name="mode" id="addSessionModeSelect" class="form-select session-mode-select" required>
                         <option value="Offline">Offline</option>
                         <option value="Online">Online</option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Meeting Link (if Online)</label>
-                    <input type="url" name="meeting_link" class="form-control">
+                    <label class="form-label">
+                        Meeting Link (if Online)
+                        <span class="required-star meeting-link-star" style="display:none;">*</span>
+                    </label>
+                    <input type="url" name="meeting_link" id="addSessionMeetingLink" class="form-control session-meeting-link" placeholder="https://meet.google.com/...">
                 </div>
             </div>
             <div class="modal-footer">
@@ -249,7 +290,9 @@
                     <select name="batch_id" class="form-select" required>
                         <option value="">Select Batch</option>
                         @foreach($batches as $batch)
-                            <option value="{{ $batch->id }}">{{ $batch->course->course_name ?? 'Course' }} - {{ $batch->batch_name }}</option>
+                            @if($batch->isActive())
+                                <option value="{{ $batch->id }}">{{ $batch->course->course_name ?? 'Course' }} - {{ $batch->batch_name }}</option>
+                            @endif
                         @endforeach
                     </select>
                 </div>
@@ -307,6 +350,11 @@
             eventClick: function(info) {
                 const session = timetables.find(t => t.id == info.event.id);
                 const statusColor = session.status === 'Approved' ? '#28a745' : (session.status === 'Submitted' ? '#17a2b8' : (session.status === 'Draft' ? '#ffc107' : '#dc3545'));
+                const meetingLinkHtml = session.meeting_link
+                    ? `<p class="mb-2 text-break"><i class="bi bi-link-45deg text-muted me-2"></i><strong>Meeting Link:</strong> <a href="${session.meeting_link}" target="_blank" rel="noopener noreferrer">${session.meeting_link}</a></p>`
+                    : (session.mode === 'Online'
+                        ? `<p class="mb-2"><i class="bi bi-link-45deg text-muted me-2"></i><strong>Meeting Link:</strong> <span class="text-muted">N/A</span></p>`
+                        : '');
                 Swal.fire({
                     title: '<h5 class="mb-0">Session Details</h5>',
                     html: `
@@ -315,6 +363,7 @@
                             <p class="mb-2"><i class="bi bi-calendar-event text-muted me-2"></i><strong>Date:</strong> ${session.date}</p>
                             <p class="mb-2"><i class="bi bi-clock text-muted me-2"></i><strong>Time:</strong> ${session.start_time} to ${session.end_time}</p>
                             <p class="mb-2"><i class="bi bi-geo-alt text-muted me-2"></i><strong>Mode:</strong> ${session.mode}</p>
+                            ${meetingLinkHtml}
                             <p class="mb-0"><i class="bi bi-info-circle text-muted me-2"></i><strong>Status:</strong> <span class="badge" style="background-color: ${statusColor}">${session.status}</span></p>
                         </div>
                     `,
@@ -325,6 +374,194 @@
             }
         });
         calendar.render();
+
+        // --- Frontend Batch & Date Range Validation for Add Timetable Session ---
+        const batchSelect = document.getElementById('addSessionBatchSelect');
+        const dateInput   = document.getElementById('addSessionDateInput');
+        const dateHelp    = document.getElementById('addSessionDateHelp');
+        const addForm     = document.getElementById('addTimetableForm');
+        const addModal    = document.getElementById('addTimetableModal');
+
+        function syncBatchDateRange() {
+            if (!batchSelect || !dateInput) return;
+            const selectedOption = batchSelect.options[batchSelect.selectedIndex];
+            const startDate      = selectedOption ? selectedOption.getAttribute('data-start') : null;
+            const endDate        = selectedOption ? selectedOption.getAttribute('data-end') : null;
+            const rangeLabel     = selectedOption ? selectedOption.getAttribute('data-range-label') : null;
+
+            dateInput.setCustomValidity('');
+
+            if (batchSelect.value && startDate && endDate) {
+                dateInput.disabled = false;
+                dateInput.min = startDate;
+                dateInput.max = endDate;
+
+                if (dateInput.value && (dateInput.value < startDate || dateInput.value > endDate)) {
+                    dateInput.value = '';
+                }
+
+                if (dateHelp) {
+                    dateHelp.textContent = `Allowed batch schedule: ${rangeLabel}`;
+                    dateHelp.className = 'form-text text-primary';
+                }
+            } else {
+                dateInput.value = '';
+                dateInput.disabled = true;
+                dateInput.removeAttribute('min');
+                dateInput.removeAttribute('max');
+
+                if (dateHelp) {
+                    dateHelp.textContent = 'Select an active batch first to unlock its allowed date range.';
+                    dateHelp.className = 'form-text text-muted';
+                }
+            }
+        }
+
+        function validateDateWithinRange(inputEl, minDate, maxDate, rangeLabel) {
+            if (!inputEl) return true;
+            const val = inputEl.value;
+            if (minDate && maxDate && val && (val < minDate || val > maxDate)) {
+                const msg = `The date must be within the batch schedule (${rangeLabel || (minDate + ' to ' + maxDate)}).`;
+                inputEl.setCustomValidity(msg);
+                inputEl.reportValidity();
+                return false;
+            }
+            inputEl.setCustomValidity('');
+            return true;
+        }
+
+        if (batchSelect) {
+            batchSelect.addEventListener('change', syncBatchDateRange);
+            syncBatchDateRange();
+        }
+
+        if (dateInput) {
+            dateInput.addEventListener('change', function() {
+                const selectedOption = batchSelect ? batchSelect.options[batchSelect.selectedIndex] : null;
+                const startDate  = selectedOption ? selectedOption.getAttribute('data-start') : dateInput.min;
+                const endDate    = selectedOption ? selectedOption.getAttribute('data-end') : dateInput.max;
+                const rangeLabel = selectedOption ? selectedOption.getAttribute('data-range-label') : '';
+                validateDateWithinRange(dateInput, startDate, endDate, rangeLabel);
+            });
+        }
+
+        // --- Mode -> Compulsory Meeting Link Toggle & Validation ---
+        function syncMeetingLinkRequirement(formEl) {
+            if (!formEl) return;
+            const modeSelect  = formEl.querySelector('.session-mode-select');
+            const linkInput   = formEl.querySelector('.session-meeting-link');
+            const starEl      = formEl.querySelector('.meeting-link-star');
+            if (!modeSelect || !linkInput) return;
+
+            const isOnline = modeSelect.value === 'Online';
+            linkInput.required = isOnline;
+            if (starEl) {
+                starEl.style.display = isOnline ? 'inline' : 'none';
+            }
+            if (!isOnline) {
+                linkInput.setCustomValidity('');
+            }
+        }
+
+        function validateMeetingLink(formEl) {
+            if (!formEl) return true;
+            const modeSelect = formEl.querySelector('.session-mode-select');
+            const linkInput  = formEl.querySelector('.session-meeting-link');
+            if (!modeSelect || !linkInput) return true;
+
+            if (modeSelect.value === 'Online' && !linkInput.value.trim()) {
+                linkInput.setCustomValidity('The meeting link is compulsory when the session mode is Online.');
+                linkInput.reportValidity();
+                return false;
+            }
+            linkInput.setCustomValidity('');
+            return true;
+        }
+
+        document.querySelectorAll('.session-mode-select').forEach(function(selectEl) {
+            const formEl = selectEl.closest('form');
+            selectEl.addEventListener('change', function() {
+                syncMeetingLinkRequirement(formEl);
+            });
+            syncMeetingLinkRequirement(formEl);
+        });
+
+        document.querySelectorAll('.session-meeting-link').forEach(function(linkEl) {
+            linkEl.addEventListener('input', function() {
+                linkEl.setCustomValidity('');
+            });
+        });
+
+        // Capture-phase submit listener so client-side validation runs before the generic modal AJAX handler
+        if (addForm) {
+            addForm.addEventListener('submit', function(e) {
+                const selectedOption = batchSelect ? batchSelect.options[batchSelect.selectedIndex] : null;
+                const status     = selectedOption ? selectedOption.getAttribute('data-status') : '';
+                const startDate  = selectedOption ? selectedOption.getAttribute('data-start') : '';
+                const endDate    = selectedOption ? selectedOption.getAttribute('data-end') : '';
+                const rangeLabel = selectedOption ? selectedOption.getAttribute('data-range-label') : '';
+
+                if (!batchSelect.value || status !== 'active') {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    Swal.fire({
+                        title: 'Invalid Batch',
+                        text: 'Please select an activated batch.',
+                        icon: 'error',
+                        confirmButtonColor: '#1a3a6b'
+                    });
+                    return false;
+                }
+
+                if (!validateDateWithinRange(dateInput, startDate, endDate, rangeLabel)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+
+                if (!validateMeetingLink(addForm)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+        }
+
+        // Also enforce date bounds and online meeting link on Edit Timetable forms
+        document.querySelectorAll('.timetable-edit-form').forEach(function(editForm) {
+            const editDateInput = editForm.querySelector('.edit-session-date');
+            const minDate       = editForm.getAttribute('data-min-date');
+            const maxDate       = editForm.getAttribute('data-max-date');
+            const rangeLabel    = editForm.getAttribute('data-range-label');
+
+            if (editDateInput) {
+                editDateInput.addEventListener('change', function() {
+                    validateDateWithinRange(editDateInput, minDate, maxDate, rangeLabel);
+                });
+            }
+
+            editForm.addEventListener('submit', function(e) {
+                if (!validateDateWithinRange(editDateInput, minDate, maxDate, rangeLabel)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+                if (!validateMeetingLink(editForm)) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    return false;
+                }
+            }, true);
+        });
+
+        if (addModal) {
+            addModal.addEventListener('hidden.bs.modal', function() {
+                setTimeout(function() {
+                    syncBatchDateRange();
+                    syncMeetingLinkRequirement(addForm);
+                }, 0);
+            });
+        }
     });
 
     function confirmRequestEdit(id) {

@@ -66,9 +66,11 @@ class EnrollmentController extends Controller
         
         $currentCount = $batch->enrollments()->count();
         $addCount = count($request->participant_ids);
+        $maxCapacity = Batch::getMaxCapacity();
+        $maxCapacity = Batch::getMaxCapacity();
         
-        if ($currentCount + $addCount > 25) {
-            return back()->with('error', 'Cannot enroll. Maximum batch capacity is 25 participants. You can only add ' . (25 - $currentCount) . ' more.');
+        if ($currentCount + $addCount > $maxCapacity) {
+            return back()->with('error', "Cannot enroll. Maximum batch capacity is {$maxCapacity} participants. You can only add " . max(0, $maxCapacity - $currentCount) . ' more.');
         }
         
         foreach ($request->participant_ids as $pid) {

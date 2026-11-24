@@ -63,6 +63,9 @@
                         <td class="text-muted">{{ $users->firstItem() + $loop->index }}</td>
                         <td>
                             <a href="{{ route('users.show', $user) }}" class="text-primary fw-500">{{ $user->name }}</a>
+                            @if((int) $user->id === (int) auth()->id())
+                                <span class="badge bg-light text-secondary border ms-1">You</span>
+                            @endif
                         </td>
                         <td><code>{{ $user->username }}</code></td>
                         <td>
@@ -81,21 +84,30 @@
                             <div class="d-flex gap-1">
                                 <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-outline-primary btn-sm-action" title="Edit"><i class="bi bi-pencil"></i></a>
 
-                                @if($user->id !== auth()->id())
+                                @if((int) $user->id !== (int) auth()->id())
                                     @if($user->status === 'active')
-                                        <form method="POST" action="{{ route('users.deactivate', $user) }}">
+                                        <form method="POST" action="{{ route('users.deactivate', $user) }}" onsubmit="return handleUserStatusAction(event, {{ $user->id }}, 'Deactivate this user?', this)">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate" onclick="confirmSwal(event, 'Deactivate this user?', this)">
+                                            <button type="submit" class="btn btn-sm btn-outline-warning btn-sm-action" title="Deactivate">
                                                 <i class="bi bi-pause-circle"></i>
                                             </button>
                                         </form>
                                     @else
-                                        <form method="POST" action="{{ route('users.activate', $user) }}">
+                                        <form method="POST" action="{{ route('users.activate', $user) }}" onsubmit="return handleUserStatusAction(event, {{ $user->id }}, null, this)">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-success btn-sm-action" title="Activate">
                                                 <i class="bi bi-play-circle"></i>
                                             </button>
                                         </form>
+                                    @endif
+                                    @if(auth()->user()->isDistrictAdmin())
+                                    <form method="POST" action="{{ route('users.destroy', $user) }}" onsubmit="return handleUserStatusAction(event, {{ $user->id }}, 'Are you sure you want to permanently delete this user? Once deleted, this record cannot be retrieved back.', this)">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-sm-action" title="Delete Permanently">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
                                     @endif
                                 @endif
 
@@ -154,4 +166,30 @@
     </div>
     @endif
 </div>
+
+@push('scripts')
+<script>
+    const currentAuthUserId = {{ (int) auth()->id() }};
+
+    function handleUserStatusAction(event, targetUserId, confirmMessage, formElement) {
+        if (Number(targetUserId) === currentAuthUserId) {
+            event.preventDefault();
+            Swal.fire({
+                title: 'Action Not Allowed',
+                text: 'You cannot activate, deactivate, or delete your own account.',
+                icon: 'error',
+                confirmButtonColor: '#002050'
+            });
+            return false;
+        }
+
+        if (confirmMessage) {
+            confirmSwal(event, confirmMessage, formElement);
+            return false;
+        }
+
+        return true;
+    }
+</script>
+@endpush
 @endsection
