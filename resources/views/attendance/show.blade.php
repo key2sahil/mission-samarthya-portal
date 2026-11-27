@@ -40,23 +40,29 @@
                         </tr>
                         <tr>
                             <td class="text-muted">Batch</td>
-                            <th>{{ $attendance->batch->batch_name }}</th>
+                            <th>{{ $attendance->batch?->batch_name ?? 'N/A' }}</th>
                         </tr>
                         <tr>
                             <td class="text-muted">Course</td>
-                            <th>{{ $attendance->batch->course->course_name }}</th>
+                            <th>{{ $attendance->batch?->course?->course_name ?? 'N/A' }}</th>
                         </tr>
                         <tr>
                             <td class="text-muted">Topic</td>
-                            <th>{{ $attendance->timetable->topic_details }}</th>
+                            <th>{{ $attendance->timetable?->topic_details ?? 'N/A' }}</th>
                         </tr>
                         <tr>
                             <td class="text-muted">Time</td>
-                            <th>{{ \Carbon\Carbon::parse($attendance->timetable->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($attendance->timetable->end_time)->format('h:i A') }}</th>
+                            <th>
+                                @if($attendance->timetable)
+                                    {{ \Carbon\Carbon::parse($attendance->timetable->start_time)->format('h:i A') }} - {{ \Carbon\Carbon::parse($attendance->timetable->end_time)->format('h:i A') }}
+                                @else
+                                    N/A
+                                @endif
+                            </th>
                         </tr>
                         <tr>
                             <td class="text-muted">Submitted By</td>
-                            <th>{{ $attendance->submittedBy->name }} (Coordinator)</th>
+                            <th>{{ $attendance->submittedBy?->name ?? 'Deleted User' }} (Coordinator)</th>
                         </tr>
                     </table>
                 </div>

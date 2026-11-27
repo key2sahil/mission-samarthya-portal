@@ -17,10 +17,11 @@ class ReportController extends Controller
 {
     public function index()
     {
-        $centers = Center::orderBy('center_name')->get();
-        $batches = Batch::orderBy('batch_name')->get();
+        $centers = Center::where('is_deleted', 0)->orderBy('center_name')->get();
+        $batches = Batch::where('is_deleted', 0)->orderBy('batch_name')->get();
+        $modules = AuditLog::distinct()->pluck('module')->filter()->sort()->values();
 
-        return view('reports.index', compact('centers', 'batches'));
+        return view('reports.index', compact('centers', 'batches', 'modules'));
     }
 
     public function exportAttendance(Request $request)
@@ -93,7 +94,8 @@ class ReportController extends Controller
             $query->where('center_id', $request->center_id);
         }
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $statusVal = $request->status === 'Pending' ? 'Submitted' : $request->status;
+            $query->where('registration_status', $statusVal);
         }
         
         $records = $query->latest()->get();
@@ -122,7 +124,7 @@ class ReportController extends Controller
                     $row->gender,
                     $row->category,
                     $row->center->center_name ?? 'N/A',
-                    $row->status,
+                    $row->registration_status,
                     $row->created_at->format('Y-m-d H:i:s'),
                 ]);
             }
@@ -190,7 +192,8 @@ class ReportController extends Controller
         $query = AuditLog::with('user');
 
         if ($request->filled('module')) {
-            $query->where('module', $request->module);
+            $moduleVal = $request->module === 'Auth' ? 'Authentication' : $request->module;
+            $query->where('module', $moduleVal);
         }
         if ($request->filled('date_from')) {
             $query->whereDate('created_at', '>=', $request->date_from);
@@ -220,8 +223,8 @@ class ReportController extends Controller
             foreach ($records as $row) {
                 fputcsv($file, [
                     $row->created_at->format('Y-m-d H:i:s'),
-                    $row->user->name ?? 'System',
-                    $row->user ? $row->user->getRoleLabel() : 'System',
+                    $row->user->name ?? $row->user_name ?? 'System',
+                    $row->user ? $row->user->getRoleLabel() : ($row->user_role ?? 'System'),
                     $row->module,
                     $row->action,
                     $row->description,

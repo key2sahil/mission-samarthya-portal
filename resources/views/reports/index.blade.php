@@ -41,7 +41,10 @@
                             <input type="date" class="form-control form-control-sm report-date-to" name="date_to" placeholder="To">
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-outline-primary w-100"><i class="bi bi-download me-2"></i>Export CSV</button>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-primary flex-grow-1"><i class="bi bi-download me-2"></i>Export CSV</button>
+                        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -72,11 +75,15 @@
                         <select class="form-select form-select-sm" name="status">
                             <option value="">All Statuses</option>
                             <option value="Approved">Approved</option>
-                            <option value="Pending">Pending</option>
+                            <option value="Submitted">Submitted (Pending)</option>
                             <option value="Rejected">Rejected</option>
+                            <option value="Draft">Draft</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-outline-success w-100"><i class="bi bi-download me-2"></i>Export CSV</button>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-success flex-grow-1"><i class="bi bi-download me-2"></i>Export CSV</button>
+                        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -111,7 +118,10 @@
                             <option value="Rejected">Rejected</option>
                         </select>
                     </div>
-                    <button type="submit" class="btn btn-outline-warning text-dark w-100"><i class="bi bi-download me-2"></i>Export CSV</button>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-warning text-dark flex-grow-1"><i class="bi bi-download me-2"></i>Export CSV</button>
+                        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -133,11 +143,18 @@
                     <div class="mb-2">
                         <select class="form-select form-select-sm" name="module">
                             <option value="">All Modules</option>
-                            <option value="Auth">Authentication</option>
-                            <option value="Participant Management">Participants</option>
-                            <option value="Center Management">Centers</option>
-                            <option value="Batch Management">Batches</option>
-                            <option value="Attendance Management">Attendance</option>
+                            @forelse($modules ?? [] as $mod)
+                                <option value="{{ $mod }}">{{ $mod }}</option>
+                            @empty
+                                <option value="Authentication">Authentication</option>
+                                <option value="User Management">User Management</option>
+                                <option value="Center Management">Center Management</option>
+                                <option value="Course Management">Course Management</option>
+                                <option value="Batch Management">Batch Management</option>
+                                <option value="Attendance Management">Attendance Management</option>
+                                <option value="Profile">Profile</option>
+                                <option value="Reports">Reports</option>
+                            @endforelse
                         </select>
                     </div>
                     <div class="row g-2 mb-3">
@@ -150,7 +167,10 @@
                             <input type="date" class="form-control form-control-sm report-date-to" name="date_to" placeholder="To">
                         </div>
                     </div>
-                    <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-download me-2"></i>Export CSV</button>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-outline-danger flex-grow-1"><i class="bi bi-download me-2"></i>Export CSV</button>
+                        <button type="reset" class="btn btn-outline-secondary">Clear</button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -229,6 +249,12 @@
                     });
                     return false;
                 }
+            });
+
+            form.addEventListener('reset', function() {
+                setTimeout(function() {
+                    syncReportDateRange(null);
+                }, 0);
             });
 
             syncReportDateRange(null);

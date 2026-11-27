@@ -190,6 +190,26 @@
 
         return true;
     }
+
+    function validateResetPassword(event, userId) {
+        const pwdEl = document.getElementById('newPwd' + userId);
+        const confirmEl = document.getElementById('newPwdConfirm' + userId);
+        const errEl = document.getElementById('pwdError' + userId);
+        if (!pwdEl || !confirmEl) return true;
+
+        if (pwdEl.value !== confirmEl.value) {
+            event.preventDefault();
+            if (errEl) {
+                errEl.textContent = 'Password confirmation does not match.';
+                errEl.style.display = 'block';
+            }
+            return false;
+        }
+        if (errEl) {
+            errEl.style.display = 'none';
+        }
+        return true;
+    }
 </script>
 @endpush
 @endsection

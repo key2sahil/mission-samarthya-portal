@@ -24,11 +24,11 @@ class ApprovalRequestController extends Controller
 
         if ($approval->type === 'timetable') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Approved']);
-            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->date)->format('d M Y') : '';
             $msg = "Your timetable submission for {$date} has been approved.";
         } elseif ($approval->type === 'timetable_edit') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Draft']);
-            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->date)->format('d M Y') : '';
             $msg = "Your request to edit the timetable for {$date} has been approved. The session is now back in Draft status.";
         } elseif ($approval->type === 'participant') {
             \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Approved']);
@@ -62,10 +62,10 @@ class ApprovalRequestController extends Controller
 
         if ($approval->type === 'timetable') {
             Timetable::where('id', $approval->reference_id)->update(['status' => 'Rejected']);
-            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->date)->format('d M Y') : '';
             $msg = "Your timetable submission for {$date} was rejected. Reason: " . $request->remarks;
         } elseif ($approval->type === 'timetable_edit') {
-            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->session_date)->format('d M Y') : '';
+            $date = $approval->timetable ? \Carbon\Carbon::parse($approval->timetable->date)->format('d M Y') : '';
             $msg = "Your request to edit the timetable for {$date} was rejected. Reason: " . $request->remarks;
         } elseif ($approval->type === 'participant') {
             \App\Models\Participant::where('id', $approval->reference_id)->update(['registration_status' => 'Rejected']);

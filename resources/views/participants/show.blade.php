@@ -24,7 +24,7 @@
                     </div>
                     <h4 class="mb-1">{{ $participant->name }}</h4>
                     <p class="text-muted mb-2">Aadhaar: XXXX-XXXX-{{ substr($participant->aadhaar_number, -4) }}</p>
-                    <span class="badge bg-{{ $participant->registration_status === 'Submitted' ? 'success' : 'secondary' }}">
+                    <span class="badge bg-{{ $participant->registration_status === 'Approved' ? 'success' : ($participant->registration_status === 'Submitted' ? 'info' : ($participant->registration_status === 'Rejected' ? 'danger' : 'secondary')) }}">
                         {{ $participant->registration_status }}
                     </span>
                 </div>
