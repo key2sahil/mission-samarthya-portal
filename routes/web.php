@@ -16,6 +16,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PublicLandingPageController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -161,6 +162,17 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', [AttendanceController::class, 'store'])->name('store');
             Route::get('/{attendance}', [AttendanceController::class, 'show'])->name('show');
             Route::delete('/{attendance}', [AttendanceController::class, 'destroy'])->name('destroy')->middleware('role:district_admin');
+        });
+
+        // Support, Doubts, Complaints, Requests & Feedback
+        Route::prefix('support')->name('support.')->group(function () {
+            Route::get('/', [SupportTicketController::class, 'index'])->name('index');
+            Route::get('/create', [SupportTicketController::class, 'create'])->name('create');
+            Route::post('/', [SupportTicketController::class, 'store'])->name('store');
+            Route::get('/{ticket}', [SupportTicketController::class, 'show'])->name('show');
+            Route::post('/{ticket}/reply', [SupportTicketController::class, 'reply'])->name('reply');
+            Route::post('/{ticket}/status', [SupportTicketController::class, 'updateStatus'])->name('update-status')->middleware('role:district_admin');
+            Route::delete('/{ticket}', [SupportTicketController::class, 'destroy'])->name('destroy')->middleware('role:district_admin');
         });
 
         // -------------------------------------------------------

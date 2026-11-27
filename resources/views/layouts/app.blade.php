@@ -342,6 +342,22 @@
             @endif
 
             <div class="nav-section-title">System</div>
+
+            <div class="nav-item">
+                <a href="{{ route('support.index') }}" class="{{ request()->routeIs('support.*') ? 'active' : '' }}">
+                    <i class="bi bi-chat-left-dots"></i> Support & Feedback
+                    @if(auth()->user()->isDistrictAdmin())
+                        @php
+                            $openSupportCount = \Illuminate\Support\Facades\Schema::hasTable('support_tickets')
+                                ? \App\Models\SupportTicket::whereIn('status', ['Open', 'In Progress'])->count()
+                                : 0;
+                        @endphp
+                        @if($openSupportCount > 0)
+                            <span class="nav-badge">{{ $openSupportCount }}</span>
+                        @endif
+                    @endif
+                </a>
+            </div>
             
             @if(auth()->user()->isDistrictAdmin())
             <div class="nav-item">
@@ -518,7 +534,7 @@
                         Swal.fire({
                             toast: true,
                             position: 'top-end',
-                            icon: latest.type === 'danger' ? 'error' : 'success',
+                            icon: latest.type === 'danger' ? 'error' : (latest.type === 'warning' ? 'warning' : (latest.type === 'success' ? 'success' : 'info')),
                             title: latest.title,
                             text: latest.message,
                             showConfirmButton: false,

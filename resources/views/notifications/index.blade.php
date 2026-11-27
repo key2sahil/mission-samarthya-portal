@@ -18,11 +18,31 @@
 <div class="card">
     <div class="card-body p-0">
         @forelse($notifications as $notif)
+        @php
+            $iconBg = match($notif->type) {
+                'success' => '#f0fdf4',
+                'warning' => '#fff7ed',
+                'danger'  => '#fef2f2',
+                default   => '#eff6ff',
+            };
+            $iconColor = match($notif->type) {
+                'success' => '#16a34a',
+                'warning' => '#f59e0b',
+                'danger'  => '#dc3545',
+                default   => '#3b82f6',
+            };
+            $iconName = match($notif->type) {
+                'success' => 'check-circle',
+                'warning' => 'exclamation-triangle',
+                'danger'  => 'x-circle',
+                default   => 'info-circle',
+            };
+        @endphp
         <div class="d-flex align-items-start gap-3 p-3 border-bottom {{ $notif->is_read ? '' : 'bg-light' }}">
             <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                style="width:40px;height:40px;background:{{ $notif->type === 'warning' ? '#fff7ed' : '#eff6ff' }}">
-                <i class="bi bi-{{ $notif->type === 'warning' ? 'exclamation-triangle' : 'info-circle' }}"
-                    style="color:{{ $notif->type === 'warning' ? '#f59e0b' : '#3b82f6' }};"></i>
+                style="width:40px;height:40px;background:{{ $iconBg }}">
+                <i class="bi bi-{{ $iconName }}"
+                    style="color:{{ $iconColor }};"></i>
             </div>
             <div class="flex-grow-1">
                 <div class="d-flex align-items-center justify-content-between">
@@ -30,14 +50,21 @@
                     <span class="text-muted small">{{ $notif->created_at->diffForHumans() }}</span>
                 </div>
                 <p class="mb-1 small text-muted">{{ $notif->message }}</p>
-                @if(!$notif->is_read)
-                    <form method="POST" action="{{ route('notifications.read', $notif) }}" class="d-inline">
-                        @csrf
-                        <button type="submit" class="btn btn-link p-0 small text-primary">Mark as read</button>
-                    </form>
-                @else
-                    <span class="small text-muted"><i class="bi bi-check2-all"></i> Read {{ $notif->read_at?->format('d M H:i') }}</span>
-                @endif
+                <div class="d-flex align-items-center gap-3">
+                    @if($notif->module === 'support' && $notif->record_id)
+                        <a href="{{ route('support.show', $notif->record_id) }}" class="small text-primary fw-500 text-decoration-none">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>View Submission
+                        </a>
+                    @endif
+                    @if(!$notif->is_read)
+                        <form method="POST" action="{{ route('notifications.read', $notif) }}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn btn-link p-0 small text-primary">Mark as read</button>
+                        </form>
+                    @else
+                        <span class="small text-muted"><i class="bi bi-check2-all"></i> Read {{ $notif->read_at?->format('d M H:i') }}</span>
+                    @endif
+                </div>
             </div>
         </div>
         @empty

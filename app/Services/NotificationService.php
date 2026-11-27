@@ -57,6 +57,7 @@ class NotificationService
     ): void {
         $adminIds = \App\Models\User::where('role', 'district_admin')
             ->where('status', 'active')
+            ->where('is_deleted', 0)
             ->pluck('id')
             ->toArray();
         static::sendToMany($adminIds, $title, $message, $type, $module, $recordId);
